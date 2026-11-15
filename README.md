@@ -2,7 +2,7 @@
 
 **English** · [Français](README.fr.md)
 
-A dashboard of your **best lap times in Le Mans Ultimate**, per class and per track. 
+A dashboard of your **best laptimes in Le Mans Ultimate**, per class and per track. 
 Your times are compared with the community's reference times.
 
 ![Dashboard preview](docs/preview.png)

@@ -65,7 +65,7 @@ STRINGS = {
         "uninstalled": "{app} has been uninstalled.",
         "uninstall_exe_only": "Uninstalling is only available for the executable.",
         "uninstall_failed": "Cannot uninstall ({error}).",
-        "shortcut_description": "Your best times on Le Mans Ultimate",
+        "shortcut_description": "Your best laptimes on Le Mans Ultimate",
         "wait_page": "Preparing the dashboard…",
     },
 }
