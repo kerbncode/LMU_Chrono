@@ -14,6 +14,7 @@ Your times are compared with the community's reference times.
 - **A summary at the top**: best gap, average gap, last session. Click a tile to jump to the matching row, or to
   sort by gap.
 - **Light and dark themes**, and an **English / French interface**, switchable in the settings.
+- **An update notice**: a banner tells you when a newer version is available, with a link to download it.
 - **Nothing to configure**: the game and your driver name are detected automatically. Both can still be changed in
   the settings.
 
@@ -62,6 +63,12 @@ re-read with that name.
 
 No. It reads the game files without modifying them, does not need administrator rights, and only writes to its own
 data folder.
+
+**Does LMU Chrono use the Internet?**
+Yes, for two things only: it downloads the community reference times (the Ohne Speed Google Sheets) at every launch,
+and the page asks GitHub's public API for the latest release, at most once every 6 hours, to show the update notice.
+No personal data is sent. Without a connection everything else still works, and neither request is needed to read
+your times. The notice is never shown when running from the source code.
 
 **My antivirus blocks the executable**
 
@@ -114,7 +121,7 @@ described at the top of [`lmu.py`](lmu.py), and `python lmu.py --help` lists the
 **Languages**: everything the user sees exists in French and English: the page (`I18N` in `web_template.html`), the
 Python side (`lmu_dashboard/i18n.py`), and this README (`README.md` and `README.fr.md`, to be updated together).
 
-**Publishing a version**: on GitHub, go to **Releases**, click **Draft a new release**, create a tag (`v1.0.0`…), then
+**Publishing a version**: on GitHub, go to **Releases**, click **Draft a new release**, create a tag in the form `v1.2.3` (it becomes the version number of the executable, and a different form makes the build fail), then
 click **Publish release**. A few minutes later GitHub has built the executable and attached it to the release
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 

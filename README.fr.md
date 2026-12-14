@@ -14,6 +14,8 @@ Vos temps y sont comparés aux temps de référence de la communauté.
 - **Un résumé en tête de page** : meilleur écart, écart moyen, dernière session. Un clic sur un encart mène à la ligne
   concernée, ou trie par écart.
 - **Thèmes clair et sombre**, et **interface en français ou en anglais**, au choix dans les réglages.
+- **Un message de mise à jour** : un bandeau signale qu'une nouvelle version est disponible, avec un lien pour la
+  télécharger.
 - **Rien à configurer** : le jeu et votre nom de pilote sont détectés automatiquement. Ils restent modifiables
   dans les réglages.
 
@@ -66,6 +68,13 @@ tous vos résultats sont alors relus avec ce nom.
 
 Non. Il lit les fichiers du jeu sans les modifier, n'a pas besoin des droits administrateur, et n'écrit que dans son
 dossier de données.
+
+**LMU Chrono utilise-t-il Internet ?**
+Oui, pour deux choses seulement : il télécharge les temps de référence de la communauté (le Google Sheets d'Ohne
+Speed) à chaque lancement, et la page interroge l'API publique de GitHub pour connaître la dernière release, au plus
+une fois toutes les 6 heures, afin d'afficher le message de mise à jour. Aucune donnée personnelle n'est envoyée.
+Sans connexion, tout le reste fonctionne, et aucune de ces deux requêtes n'est nécessaire pour consulter vos temps.
+Le message n'apparaît jamais quand on lance le code source.
 
 **Mon antivirus bloque l'exécutable**
 
@@ -120,7 +129,7 @@ options sont décrites en tête de [`lmu.py`](lmu.py), et `python lmu.py --help`
 à jour ensemble).
 
 **Publier une version** : sur GitHub, page **Releases**, cliquez sur **Draft a new release**, créez une étiquette
-(`v1.0.0`…) puis cliquez sur **Publish release**. Quelques minutes plus tard, GitHub a fabriqué l'exécutable et l'a
+de la forme `v1.2.3` (elle devient le numéro de version de l'exécutable, et une autre forme fait échouer la fabrication) puis cliquez sur **Publish release**. Quelques minutes plus tard, GitHub a fabriqué l'exécutable et l'a
 joint à la release ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 
 ## Licence

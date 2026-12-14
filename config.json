@@ -1,6 +1,10 @@
 {
     "_alien_sheet_csv_url": "Temps de référence : export CSV du Google Sheets « LMU laptimes » d'Ohne Speed (colonne ~100%).",
     "alien_sheet_csv_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTN03UvJDm99byA6vQPZHKOCYVvfxLu1zkJAzdaKyROykzEKY2-Xl1rl1q5znZEf36m88dxMKsY2eaO/pub?output=csv",
+    "_github_repo": "Dépôt GitHub (propriétaire/nom) : la page y cherche la dernière release pour signaler une nouvelle version.",
+    "github_repo": "kerbncode/LMU_Chrono",
+    "_version": "Version de LMU Chrono, comparée à la dernière release GitHub pour proposer la mise à jour. « dev » dans le code : aucune vérification. Le workflow de publication remplace cette valeur par le numéro de la release (étiquette v1.2.0 -> 1.2.0) avant de fabriquer l'exécutable : ne pas la modifier à la main.",
+    "version": "dev",
 
     "_classes": "Une entrée par classe du jeu, dans l'ordre inverse de celui des badges de la page (la dernière entrée est le badge de gauche : Hypercar … GT3, IC). xml : CarClass des XML ; name : nom affiché de la classe (titre de la page, info-bulle du badge) ; alien : classe dans le Google Sheets (« NASCAR » pour la classe Innovative) ; color : couleur de la classe (le jeu la donne en rgb dans son code : Innovative = rgb(85, 85, 85)) ; tab : nom court (page d'une classe sans session) ; badge : texte du badge de classe comme dans l'écran de résultats du jeu ; badge_corner : couleur du petit triangle en haut à droite (ELMS).",
     "classes": [

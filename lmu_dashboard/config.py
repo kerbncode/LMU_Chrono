@@ -34,6 +34,8 @@ DB_FILE = os.path.join(DATA_DIR, "lmu.db")
 WEB_OUTPUT = os.path.join(DATA_DIR, "Meilleurs_Temps_LMU.html")
 ASSETS_DIR = os.path.join(DATA_DIR, "assets")
 ALIEN_CSV_URL = _config["alien_sheet_csv_url"]
+GITHUB_REPO = _config.get("github_repo", "")   # « propriétaire/nom », pour la vérification des mises à jour
+VERSION = _config.get("version", "dev")        # numéro de la release de l'exécutable ; « dev » : code source
 
 CLASSES = _config["classes"]
 CIRCUIT_CORRESP = _config["circuit_corresp_alien"]

@@ -415,6 +415,25 @@
     font-size: 13px; color: var(--ink-2);
   }
   .notices p { margin: 0; }
+  /* Bandeau « nouvelle version disponible » : même largeur que les encarts, lien vers la release, bouton pour le masquer */
+  .update-banner {
+    width: var(--table-w, 100%); max-width: 100%; margin: 14px auto 0; padding: 7px 8px 7px 14px; border-radius: 8px;
+    display: flex; align-items: center; gap: 14px;
+    border-left: 3px solid var(--lmu-blue); background: color-mix(in srgb, var(--lmu-blue) 15%, var(--surface));
+    font-size: 13px; color: var(--ink);
+  }
+  .update-text { flex: 1; min-width: 0; }
+  .update-text b { font-weight: 700; }
+  .update-link {
+    flex: none; padding: 5px 14px; border-radius: 6px; background: var(--lmu-deep); color: #fff;
+    font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  }
+  .update-link:hover { background: color-mix(in srgb, var(--lmu-deep) 80%, #000); }
+  .update-close {
+    flex: none; width: 28px; height: 28px; border: none; border-radius: 6px; background: none; cursor: pointer;
+    color: var(--ink-2); font-size: 20px; line-height: 1;
+  }
+  .update-close:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
 
   @media (max-width: 900px) {
     .kpis { grid-template-columns: 1fr 2fr; }
@@ -477,6 +496,11 @@
     </div>
   </div>
 
+  <div class="update-banner" id="update-banner" role="status" hidden>
+    <span class="update-text" id="update-text"></span>
+    <a class="update-link" id="update-link" target="_blank" rel="noopener"></a>
+    <button type="button" class="update-close" id="update-close" aria-label="" title="">×</button>
+  </div>
   <div class="notices" id="notices" hidden></div>
   <section class="kpis" id="kpis"></section>
 
@@ -560,6 +584,9 @@ const I18N = {
     notice_missing_maps: "Tracé manquant pour {n} circuit(s) : lancez Le Mans Ultimate (le menu principal suffit), puis cliquez sur ↻.",
     footer: "★ meilleur tour de la ligne (base du calcul d'écart) ; « NEW » à sa place : record amélioré lors de la dernière actualisation. Temps de référence : colonne « ~100% » du {link}. Tracés, logos, drapeaux et polices : Le Mans Ultimate, lus dans votre installation du jeu. Projet de fan non officiel, sans lien avec les éditeurs du jeu.",
     footer_link: "Google Sheets « LMU laptimes » d'Ohne Speed",
+    update_text: "Une nouvelle version de LMU Chrono est disponible : <b>{latest}</b> (vous avez la {current}).",
+    update_link: "Télécharger la mise à jour",
+    update_close: "Masquer",
   },
   en: {
     title: "Best laptimes",
@@ -611,6 +638,9 @@ const I18N = {
     notice_missing_maps: "Track map missing for {n} track(s): start Le Mans Ultimate (the main menu is enough), then click ↻.",
     footer: "★ best lap of the row (basis of the gap calculation); “NEW” in its place: record improved at the last refresh. Reference times: “~100%” column of the {link}. Track maps, logos, flags and fonts: Le Mans Ultimate, read from your game installation. Unofficial fan project, not affiliated with the game's publishers.",
     footer_link: "“LMU laptimes” Google Sheets by Ohne Speed",
+    update_text: "A new version of LMU Chrono is available: <b>{latest}</b> (you have {current}).",
+    update_link: "Download the update",
+    update_close: "Dismiss",
   },
 };
 let lang = I18N[DATA.language] ? DATA.language : "fr";
@@ -697,7 +727,61 @@ function renderHeader() {
   }
   $("refresh-xml").title = t(SERVED ? "refresh_title" : "refresh_offline", { date: DATA.generated_at });
   $("settings-btn").title = t(SERVED ? "settings_title" : "settings_offline");
+  renderUpdate();
 }
+
+// ---- Nouvelle version ----
+// La page demande à l'API publique de GitHub la dernière release du dépôt (au plus une fois toutes les 6 heures,
+// résultat gardé dans le navigateur) et la compare à la version de ce programme (DATA.version). Si elle est plus
+// récente, un bandeau propose de la télécharger ; il peut être masqué, pour cette version seulement.
+// Aucune vérification depuis le code source (version « dev »), et rien ne s'affiche sans connexion ou si GitHub
+// ne répond pas.
+const UPDATE_CHECK_EVERY = 6 * 3600 * 1000;
+let updateInfo = null;   // { version: "v1.2.0", url: page de la release }
+const versionParts = v => String(v).replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+function isNewer(latest, current) {
+  const a = versionParts(latest), b = versionParts(current);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
+}
+function renderUpdate() {
+  const banner = $("update-banner");
+  banner.hidden = !updateInfo;
+  if (!updateInfo) return;
+  $("update-text").innerHTML = t("update_text", { latest: esc(updateInfo.version), current: "v" + esc(DATA.version) });
+  $("update-link").textContent = t("update_link");
+  $("update-link").href = updateInfo.url;
+  $("update-close").setAttribute("aria-label", t("update_close"));
+  $("update-close").title = t("update_close");
+}
+function showUpdateBanner(info) {
+  updateInfo = info;
+  renderUpdate();
+}
+async function checkUpdate() {
+  if (!DATA.repo || !/^\d/.test(DATA.version)) return;   // version « dev » : pas de vérification
+  let latest = null;
+  try { latest = JSON.parse(store.get("lmu-update") || "null"); } catch {}
+  if (!latest || Date.now() - latest.checked > UPDATE_CHECK_EVERY) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${DATA.repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) return;
+      const release = await res.json();
+      latest = { checked: Date.now(), version: release.tag_name, url: release.html_url };
+      store.set("lmu-update", JSON.stringify(latest));
+    } catch { return; }
+  }
+  if (latest.version && isNewer(latest.version, DATA.version) && store.get("lmu-update-dismissed") !== latest.version) {
+    showUpdateBanner({ version: latest.version, url: latest.url });
+  }
+}
+$("update-close").addEventListener("click", () => {
+  store.set("lmu-update-dismissed", updateInfo.version);
+  updateInfo = null;
+  renderUpdate();
+});
 
 function renderTabs() {
   // Badge de classe du jeu (config.json "badge", "badge_corner"), dans l'ordre inverse de la config (Hypercar à gauche … GT3 à droite)
@@ -1150,6 +1234,7 @@ applyStatic();
 renderHeader();
 render();
 measureColumns();
+checkUpdate();
 // Les polices sont prêtes après le premier rendu et changent les largeurs : on remesure une fois chargées
 document.fonts?.ready.then(measureColumns);
 </script>

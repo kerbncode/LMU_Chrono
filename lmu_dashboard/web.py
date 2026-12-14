@@ -126,6 +126,9 @@ def export_web(table, path=config.WEB_OUTPUT):
 
     data = {
         "language": i18n.language(),
+        # Version de ce programme et dépôt à interroger : la page signale une release plus récente (voir checkUpdate)
+        "version": config.VERSION,
+        "repo": config.GITHUB_REPO,
         # Drapeaux du choix de langue (roue crantée) : ceux du jeu, comme pour les circuits (Royaume-Uni pour l'anglais)
         "language_flags": {"fr": assets.ref("game/flags", "fr"), "en": assets.ref("game/flags", "gb")},
         "player": data_module.player_name() or "",

@@ -229,6 +229,16 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   - **Ohne Speed**, avec le lien vers son sheet. Il n'a pas encore été prévenu ; retirer le lien s'il le demande.
   - flag-icons (licence MIT), embarqué par le jeu.
   - La mention « projet de fan non officiel ».
+- **Mise à jour** : la page (`checkUpdate` dans `web_template.html`) interroge l'API publique de GitHub
+  (`/repos/<github_repo>/releases/latest`, dépôt `kerbncode/LMU_Chrono`, réglé dans `config.json`), au plus toutes les
+  6 heures (résultat gardé dans `localStorage`), et la compare à `DATA.version`. Si la release est plus récente, un
+  **bandeau bleu sous l'en-tête** propose le lien de la page de la release ; sa croix le masque pour cette version
+  seulement. Rien n'est vérifié (ni affiché) avec la version `dev`, hors connexion, ou si GitHub répond mal. Les
+  pré-versions sont ignorées par `/releases/latest`. Les textes du bandeau sont dans `I18N` (`update_*`).
+- **Numéro de version** : jamais à la main. Le workflow remplace la clé `version` de `config.json` (`"dev"` dans le
+  code) par l'étiquette de la release (`v1.2.0` -> `1.2.0`) et refuse une étiquette qui n'est pas de la forme `vN.N.N`. Le bandeau n'a pas de mode
+  de test intégré : pour le revoir sans release, écrire un script temporaire qui donne une version à la page et
+  remplace `window.fetch` par une fausse réponse de GitHub avant son script.
 - **Publier une version** : sur GitHub, Releases > Draft a new release > étiquette `vX.Y.Z` > Publish. Le workflow
   fabrique l'exe et le joint. Licence MIT ; la ligne de copyright est à mettre au nom ou au pseudo GitHub choisi par
   l'utilisateur.
@@ -263,9 +273,9 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
 ## Tester
 
 - **Capture de la page** : `python tools/capture.py <sortie.png> [--theme light|dark] [--lang fr|en] [--class CLÉ]
-  [--player NOM] [--width] [--height]` (Edge sans interface, dans une copie temporaire de la page : thème, langue,
-  classe affichée et nom du pilote forcés). Les captures du README se font avec `--player "LMU DRIVER"` /
-  `"PILOTE LMU"`. Une modification de texte ou de mise en page se vérifie **dans les deux langues**.
+  [--player NOM] [--width] [--height]` (`--height 0` = page entière ; Edge sans interface, dans une copie temporaire
+  de la page : thème, langue, classe affichée et nom du pilote forcés). Les captures du README se font avec
+  `--player "LMU DRIVER"` / `"PILOTE LMU"`. Une modification de texte ou de mise en page se vérifie **dans les deux langues**.
 - **Commandes** : lancer des commandes **Python seules** (`python lmu.py`, `python tools/capture.py …`,
   `python <script de test>`), sans tube (`|`), variable PowerShell ni `Start-Process`. Elles sont autorisées sans
   demande. Une vérification complexe s'écrit dans un script Python temporaire. Ne pas demander à l'utilisateur de

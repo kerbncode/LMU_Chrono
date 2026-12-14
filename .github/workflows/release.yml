@@ -17,6 +17,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      # Le numéro de version de l'exe est celui de la release (étiquette « v1.2.0 » -> « 1.2.0 ») : la page le compare à
+      # la dernière release pour signaler une mise à jour. Une étiquette qui n'est pas de la forme vN.N.N fait échouer
+      # la fabrication plutôt que de produire un exe avec un numéro inutilisable.
+      - name: Numéro de version tiré de l'étiquette
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $version = $env:TAG.TrimStart('v', 'V')
+          if ($version -notmatch '^\d+(\.\d+)*$') { throw "Etiquette de release invalide : '$env:TAG' (attendu : v1.2.3)" }
+          $path = Join-Path $PWD 'config.json'
+          $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+          $updated = [regex]::Replace($text, '"version":\s*"[^"]*"', "`"version`": `"$version`"")
+          if ($updated -eq $text) { throw "Cle version introuvable dans config.json" }
+          [System.IO.File]::WriteAllText($path, $updated, (New-Object System.Text.UTF8Encoding($false)))
+          Select-String -Path $path -Pattern '"version":'
       - name: Fabrication de l'exécutable
         shell: cmd
         run: build_exe.bat
