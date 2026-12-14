@@ -2,8 +2,9 @@
     "_alien_sheet_csv_url": "Temps de référence : export CSV du Google Sheets « LMU laptimes » d'Ohne Speed (colonne ~100%).",
     "alien_sheet_csv_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTN03UvJDm99byA6vQPZHKOCYVvfxLu1zkJAzdaKyROykzEKY2-Xl1rl1q5znZEf36m88dxMKsY2eaO/pub?output=csv",
 
-    "_classes": "Une entrée par classe du jeu. xml : CarClass des XML ; name : nom affiché de la classe (titre de la page, info-bulle du badge) ; alien : classe dans le Google Sheets ; color : couleur de la classe (variables --*-color du jeu) ; tab : nom court (page d'une classe sans session) ; badge : texte du badge de classe comme dans l'écran de résultats du jeu ; badge_corner : couleur du petit triangle en haut à droite (ELMS).",
+    "_classes": "Une entrée par classe du jeu, dans l'ordre inverse de celui des badges de la page (la dernière entrée est le badge de gauche : Hypercar … GT3, IC). xml : CarClass des XML ; name : nom affiché de la classe (titre de la page, info-bulle du badge) ; alien : classe dans le Google Sheets (« NASCAR » pour la classe Innovative) ; color : couleur de la classe (le jeu la donne en rgb dans son code : Innovative = rgb(85, 85, 85)) ; tab : nom court (page d'une classe sans session) ; badge : texte du badge de classe comme dans l'écran de résultats du jeu ; badge_corner : couleur du petit triangle en haut à droite (ELMS).",
     "classes": [
+        {"xml": "Innovative", "name": "Innovative", "alien": "NASCAR", "color": "555555", "badge": "IC", "tab": "IC"},
         {"xml": "GT3", "name": "GT3", "alien": "LMGT3", "color": "009639", "badge": "GT3", "tab": "GT3"},
         {"xml": "GTE", "name": "LMGTE", "alien": "GTE", "color": "F08C00", "tab": "GTE", "badge": "GTE"},
         {"xml": "LMP3", "name": "LMP3", "alien": "LMP3", "color": "411C52", "tab": "P3", "badge": "P3"},
@@ -12,7 +13,7 @@
         {"xml": "Hyper", "name": "HYPERCAR", "alien": "LMH", "color": "E21E19", "badge": "HY", "tab": "HYPERCAR"}
     ],
 
-    "_circuit_corresp_alien": "Nom du circuit dans les XML (TrackCourse) -> nom court du Google Sheets (affiché dans la page et clé de \"tracks\"). Règle du jeu : une variante porte son nom propre (API du jeu : name, ex. « Bahrain Outer Circuit »), le tracé principal le nom du circuit (API : shortName sans la version, ex. « Circuit of the Americas »). Barcelone et Paul Ricard principal : nom exact non confirmé, deux orthographes possibles enregistrées.",
+    "_circuit_corresp_alien": "Nom du circuit dans les XML (TrackCourse) -> nom court du Google Sheets (affiché dans la page et clé de \"tracks\"). Règle du jeu : une variante porte son nom propre (API du jeu : name, ex. « Bahrain Outer Circuit »), le tracé principal le nom du circuit (API : shortName sans la version, ex. « Circuit of the Americas »). Barcelone et Paul Ricard principal : nom exact non confirmé, deux orthographes possibles enregistrées. Watkins Glen International, Watkins Glen Short et Indianapolis Road Course : noms confirmés par un résultat de course.",
     "circuit_corresp_alien": {
         "Algarve International Circuit": "Portimao",
         "Autodromo Enzo e Dino Ferrari": "Imola",
@@ -49,7 +50,10 @@
         "Silverstone Circuit": "Silverstone (GP)",
         "Silverstone National Circuit": "Silverstone (National)",
         "Silverstone International Circuit": "Silverstone (International)",
-        "WeatherTech Raceway Laguna Seca": "Laguna Seca"
+        "WeatherTech Raceway Laguna Seca": "Laguna Seca",
+        "Watkins Glen International": "Watkins Glen",
+        "Watkins Glen Short": "Watkins Glen (short)",
+        "Indianapolis Road Course": "Indianapolis"
     },
 
     "_tracks": "Par nom court : pays (code ISO du drapeau) et scene (identifiant du circuit dans le jeu, pour son tracé).",
@@ -87,7 +91,10 @@
         "Silverstone (National)":          {"country": "gb", "scene": "SILVERSTONE_NATIONAL"},
         "Silverstone (International)":     {"country": "gb", "scene": "SILVERSTONE_INTERNATIONAL"},
         "Spa":                             {"country": "be", "scene": "SPAWEC"},
-        "Spa (endurance)":                 {"country": "be", "scene": "SPAWEC_ENDCE"}
+        "Spa (endurance)":                 {"country": "be", "scene": "SPAWEC_ENDCE"},
+        "Watkins Glen":                    {"country": "us", "scene": "WATKINSGLEN"},
+        "Watkins Glen (short)":            {"country": "us", "scene": "WATKINSGLEN_SHORT"},
+        "Indianapolis":                    {"country": "us", "scene": "INDIANAPOLIS_RC"}
     },
 
     "_brands": "Marques reconnues en début de CarType (logo officiel tiré du jeu : Brand=<marque>.svg dans Bin\\UI.zip).",

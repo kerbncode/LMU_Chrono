@@ -649,8 +649,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
 
+// Classe de départ : celle mémorisée, sinon celle de la dernière session jouée (la classe en tête de la config
+// n'est pas forcément la plus jouée), sinon la première
+const lastPlayedClass = () => DATA.classes
+  .flatMap(c => c.rows.flatMap(r => [r.q, r.c]).filter(Boolean).map(s => ({ key: c.key, date: s.date_iso })))
+  .sort((a, b) => b.date.localeCompare(a.date))[0]?.key;
 let state = {
-  cls: DATA.classes.some(c => c.key === store.get("lmu-class")) ? store.get("lmu-class") : DATA.classes[0]?.key,
+  cls: DATA.classes.some(c => c.key === store.get("lmu-class")) ? store.get("lmu-class") : (lastPlayedClass() ?? DATA.classes[0]?.key),
   sort: "circuit",
   dir: 1,
 };

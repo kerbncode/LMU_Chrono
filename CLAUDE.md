@@ -115,11 +115,17 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
 - `tracks` : nom court → `country` (code ISO du drapeau) et `scene` (identifiant du tracé dans le jeu).
 - `brands` : marques reconnues en début de `CarType` (logo `Brand=<marque>.svg`). `class_tokens` : mots retirés
   du nom de voiture affiché.
-- **Tous les circuits du jeu sont couverts** (vérifié contre l'API du jeu et le sheet en novembre 2026). Règle des
+- **Tous les circuits du jeu sont couverts** (vérifié contre l'API du jeu et le sheet en décembre 2026 ; Watkins Glen,
+  Watkins Glen (short) et Indianapolis ajoutés avec la classe IC ; leurs noms dans les XML, « Watkins Glen
+  International », « Watkins Glen Short » et « Indianapolis Road Course », sont confirmés). Règle des
   noms dans les XML : une variante porte son nom propre (API `name`, ex. « Bahrain Outer Circuit »), le tracé
   principal le nom du circuit (API `shortName` sans la version, ex. « Circuit of the Americas »). Barcelone et
   Paul Ricard principal ne sont pas confirmés : deux orthographes sont enregistrées pour chacun. Les variantes ELMS
   (IMOLAELMS…) sont les mêmes tracés que les WEC.
+- **Nouvelle classe ou nouveau circuit dans le jeu** : pour trouver leurs identifiants, jeu lancé, lire l'API
+  `/rest/race/track` (`sceneDesc`, `name`, `shortName`), le code de `UI.zip` (couleurs, abréviations) et les valeurs
+  `CarClass` / `TrackCourse` des XML de résultats ; les noms de classes et de circuits du sheet se lisent dans la table
+  `alien_times`. Ne pas se fier aux sessions d'essais libres : seules les qualifications et courses sont lues.
 - **Ajouter un circuit** (mise à jour du jeu) : une entrée dans `circuit_corresp_alien` et une dans `tracks`. Une
   ligne « Circuits sans correspondance » dans la sortie signale un oubli. `python lmu.py --all-tracks`, jeu lancé,
   régénère `assets/game/trackmaps/index.json`, la liste officielle des circuits.
@@ -133,7 +139,12 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   « LM » en blanc, titre « MEILLEURS TEMPS », pastille blanche avec le nom de la classe active, nom du pilote en
   dessous. À droite : un encart blanc (`rgba(255,255,255,.92)`) contenant les badges de classe, un séparateur, ↻ et
   la roue crantée.
-- **Badges de classe** reproduits du jeu, dans l'ordre HY · P2E · P2 · P3 · GTE · GT3 (inverse de la config).
+- **Badges de classe** reproduits du jeu, dans l'ordre HY · P2E · P2 · P3 · GTE · GT3 · IC (inverse de la config :
+  **IC est la première entrée de `classes`**). IC = classe **Innovative** (`CarClass` des XML ; couleur
+  `rgb(85, 85, 85)` donnée par le code du jeu ; classe « NASCAR » dans le sheet d'Ohne Speed ; voiture : Chevrolet
+  Camaro ZL1). Les couleurs et abréviations des classes se lisent dans `start/assets/app-*.js` de `UI.zip`
+  (`CAR_CLASS_META`). Onglet de départ sans choix mémorisé : la classe de la **dernière session jouée** (et non la
+  première de la config, qui est maintenant IC).
   Carré de 32 px en Antonio. Au repos : fond blanc, cadre et texte à la couleur de la classe. Au survol ou
   sélectionné : fond de la couleur de la classe. Le triangle ELMS est découpé au bord du badge
   (`overflow: clip; overflow-clip-margin: border-box`), sinon il dépasse d'un pixel en position fractionnaire.

@@ -7,7 +7,7 @@ Your times are compared with the community's reference times.
 
 ![Dashboard preview](docs/preview.png)
 
-- **One page per class** (Hypercar, LMP2, LMP2 ELMS, LMP3, LMGTE, LMGT3), with your best lap in qualifying and in the
+- **One page per class** (Hypercar, LMP2, LMP2 ELMS, LMP3, LMGTE, LMGT3, Innovative), with your best lap in qualifying and in the
   race for each track, the car you used and the date.
 - **The gap to the reference time** of each track, with a level: Elite, Competitive, Good, Midpack…
 - **A “NEW” badge** next to the times you improved since your last refresh.
@@ -37,7 +37,7 @@ On first launch, a **LMU Chrono** shortcut is created on your desktop. The dashb
 - **The icon near the clock** (notification area, sometimes hidden behind the ^ arrow) shows that LMU Chrono is
   running. Its menu lets you **open the dashboard**, **refresh the data**, **open the data folder** and **quit**.
 - **After a gaming session**, with the page open: click **↻** at the top right to add your new times.
-- **Switch class**: click the badges at the top right (HY, P2, P3, GTE, GT3). Click a column title to sort the table.
+- **Switch class**: click the badges at the top right (HY, P2, P3, GTE, GT3, IC). Click a column title to sort the table.
 - **Settings**: the gear at the top right lets you choose the **language** (flags) and the **theme**, set your
   **driver name** and the **game folder**, or uninstall LMU Chrono.
 - **Where is my data?** In `%LOCALAPPDATA%\LMU Chrono` (icon menu > *Open the data folder*), together with the

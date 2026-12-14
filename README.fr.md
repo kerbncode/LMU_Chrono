@@ -7,7 +7,7 @@ Vos temps y sont comparés aux temps de référence de la communauté.
 
 ![Aperçu du tableau de bord](docs/apercu.png)
 
-- **Une page par classe** (Hypercar, LMP2, LMP2 ELMS, LMP3, LMGTE, LMGT3), avec le meilleur tour en qualification et en
+- **Une page par classe** (Hypercar, LMP2, LMP2 ELMS, LMP3, LMGTE, LMGT3, Innovative), avec le meilleur tour en qualification et en
   course pour chaque circuit, la voiture utilisée et la date.
 - **L'écart au temps de référence** de chaque circuit, avec un niveau : Élite, Compétitif, Bon, Milieu…
 - **Un badge « NEW »** à côté des temps améliorés depuis votre dernière actualisation.
@@ -40,7 +40,7 @@ votre navigateur.
   tourne. Son menu permet d'**ouvrir le tableau de bord**, d'**actualiser les données**, d'**ouvrir le dossier des
   données** et de **quitter**.
 - **Après une session de jeu**, page ouverte : cliquez sur **↻** en haut à droite pour ajouter vos nouveaux temps.
-- **Changer de classe** : cliquez sur les badges en haut à droite (HY, P2, P3, GTE, GT3). Un clic sur un titre de
+- **Changer de classe** : cliquez sur les badges en haut à droite (HY, P2, P3, GTE, GT3, IC). Un clic sur un titre de
   colonne trie le tableau.
 - **Réglages** : la roue crantée en haut à droite permet de choisir la **langue** (drapeaux) et le **thème**, de
   saisir votre **nom de pilote** et le **dossier du jeu**, ou de désinstaller LMU Chrono.
