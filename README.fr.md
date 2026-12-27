@@ -21,14 +21,18 @@ Vos temps y sont comparés aux temps de référence de la communauté.
 
 ## Installation
 
-1. Téléchargez **`LMU-Chrono.exe`** depuis la page
+1. Téléchargez **`LMU-Chrono-Setup.exe`** depuis la page
    [Releases](../../releases/latest) du dépôt. Python n'est pas nécessaire.
-2. Rangez-le où vous voulez (par exemple dans `Documents`), puis lancez-le par un double-clic.
-3. Windows peut afficher « Windows a protégé votre ordinateur », car l'exécutable n'est pas signé.
+2. Lancez-le et suivez les étapes (aucun droit d'administrateur nécessaire). Le tableau de bord s'ouvre à la fin.
+3. Windows peut afficher « Windows a protégé votre ordinateur », car l'installateur n'est pas signé.
    Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
-Au premier lancement, un raccourci **LMU Chrono** est créé sur le bureau. Le tableau de bord s'ouvre ensuite dans
-votre navigateur.
+L'installateur ajoute LMU Chrono au menu Démarrer (et au bureau si vous cochez l'option) et à la liste des
+applications installées de Windows. Pour mettre à jour, lancez le nouvel installateur : il remplace l'ancienne
+version et garde vos données.
+
+**Version portable** : si vous préférez ne rien installer, téléchargez plutôt **`LMU-Chrono.exe`** et rangez-le où
+vous voulez. Au premier lancement, un raccourci **LMU Chrono** est créé sur le bureau.
 
 > **Conseil** : lancez Le Mans Ultimate (le menu principal suffit) avant le premier lancement du tableau de bord.
 > Les tracés des circuits sont fournis par le jeu pendant qu'il tourne. Sinon, la page vous le rappellera :
@@ -88,8 +92,9 @@ les détails sont dans `%LOCALAPPDATA%\LMU Chrono\lmu-chrono.log`.
 
 **Désinstaller**
 
-Réglages (roue crantée) > **Désinstaller LMU Chrono…** : le programme, son raccourci et ses données sont supprimés.
-Rien n'est installé ailleurs, ni dans le registre.
+Réglages (roue crantée) > **Désinstaller LMU Chrono…** (ou la liste des *Applications installées* de Windows, si
+vous avez utilisé l'installateur) : le programme, ses raccourcis et ses données sont supprimés. Avec la version
+portable, rien n'est installé ailleurs, ni dans le registre.
 
 ## Crédits et mentions
 
@@ -100,6 +105,13 @@ Rien n'est installé ailleurs, ni dans le registre.
 - **Logos, drapeaux, polices et tracés des circuits** : ils proviennent de *Le Mans Ultimate*. Ils sont lus
   dans l'installation du joueur, à son premier lancement, et ne sont **pas** distribués avec ce projet. Les drapeaux
   sont ceux de [flag-icons](https://github.com/lipis/flag-icons) (licence MIT), que le jeu embarque.
+- **Icônes** : le logo GitHub est l'icône « mark-github » d'[Octicons](https://github.com/primer/octicons) (licence
+  MIT ; le logo GitHub est une marque de GitHub, Inc.). La roue crantée des réglages est l'icône « settings » de
+  [Material Design Icons](https://github.com/google/material-design-icons) (licence Apache 2.0). L'icône de LMU Chrono
+  est un dessin original.
+- **Bibliothèques** embarquées dans l'exécutable : [pystray](https://github.com/moses-palmer/pystray) (LGPL-3.0) et
+  [Pillow](https://github.com/python-pillow/Pillow) (licence HPND). L'installateur est fabriqué avec
+  [Inno Setup](https://jrsoftware.org/isinfo.php).
 - Projet de fan **non officiel**, sans lien avec Motorsport Games, Studio 397 ni les ayants droit de Le Mans
   Ultimate. *Le Mans Ultimate* et les marques citées appartiennent à leurs propriétaires respectifs.
 
@@ -123,6 +135,7 @@ options sont décrites en tête de [`lmu.py`](lmu.py), et `python lmu.py --help`
 | `lmu_dashboard/` | Le code : `data.py` (résultats XML, base SQLite, temps de référence), `web.py` et `web_template.html` (page), `assets.py` et `trackmaps.py` (fichiers du jeu), `server.py` (actualisation, réglages), `tray.py` (icône près de l'horloge), `install.py` (raccourci, désinstallation), `i18n.py` (textes côté Python), etc. |
 | `lmu_dashboard/resources/` | Icône de LMU Chrono, dessinée par `tools/make_icon.py`. |
 | `build_exe.bat` | Fabrique `dist\LMU-Chrono.exe`. |
+| `installer/` | Le script Inno Setup qui fabrique `dist\LMU-Chrono-Setup.exe` à partir de l'exécutable. |
 
 **Langues** : tout ce que voit l'utilisateur existe en français et en anglais : la page (`I18N` dans
 `web_template.html`), le côté Python (`lmu_dashboard/i18n.py`) et ce README (`README.md` et `README.fr.md`, à mettre

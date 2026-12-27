@@ -73,7 +73,8 @@ lmu_dashboard/
   resources/icon.ico|png   icône de LMU Chrono (dessin original, généré par tools/make_icon.py)
 tools/make_icon.py         dessine l'icône (Pillow)
 build_exe.bat              PyInstaller --onefile --noconsole
-.github/workflows/release.yml   à la publication d'une release GitHub : fabrique l'exe et le joint à la release
+installer/LMU-Chrono.iss   script Inno Setup : fabrique dist\LMU-Chrono-Setup.exe (embarque l'exe)
+.github/workflows/release.yml   à la publication d'une release GitHub : fabrique l'exe puis l'installateur et les joint à la release
 README.md / README.fr.md   README anglais (celui que GitHub affiche) et français, avec un lien vers l'autre langue
 docs/preview.png, apercu.png   captures des README (anonymisées : « LMU DRIVER » / « PILOTE LMU »)
 old/                       archives personnelles (anciens scripts, échantillons XML) : ignoré par Git, ne pas modifier
@@ -222,7 +223,19 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
     de la page.
   - Sans console, les messages vont dans `lmu-chrono.log` et les erreurs s'affichent dans une fenêtre Windows.
   - Un second lancement rouvre seulement la page.
-- **Désinstallation** (roue crantée, exe uniquement) : supprime le raccourci, l'exe et le dossier des données.
+- **Installateur** (`installer/LMU-Chrono.iss`, Inno Setup 6, **jamais compilé ni essayé en local** : Inno Setup n'est
+  pas installé sur la machine de développement ; seul le workflow le fabrique, via `choco install innosetup`) :
+  `LMU-Chrono-Setup.exe`, joint à la release avec l'exe seul (version portable). Installation par utilisateur
+  (`PrivilegesRequired=lowest`, `%LOCALAPPDATA%\Programs\LMU Chrono`), assistant en français ou anglais selon Windows
+  (`French.isl` / `Default.isl`, aucun texte propre), menu Démarrer, bureau en option, entrée dans les applications de
+  Windows, fermeture de l'exe en cours avant mise à jour, données (`%LOCALAPPDATA%\LMU Chrono`) supprimées à la
+  désinstallation. `AppId` fixe : une version s'installe par-dessus l'autre. Version passée par `/DAppVersion=`.
+  Le programme sait s'il est installé : `install.windows_uninstaller()` (présence de `unins000.exe` à côté de l'exe).
+  Installé, il ne crée pas son raccourci du bureau et la désinstallation de la roue crantée lance `unins000.exe
+  /SILENT`. À essayer sur une copie avant la première release : installation, mise à jour par-dessus, désinstallation
+  par la roue crantée et par Windows, raccourcis, avertissement SmartScreen.
+- **Désinstallation** (roue crantée, exe uniquement) : supprime le raccourci, l'exe et le dossier des données (version
+  portable ; installée, voir ci-dessus).
 - **Droits** : ne jamais versionner ni distribuer de fichier du jeu (`assets/` est ignoré). Ils sont lus chez le
   joueur. L'icône de LMU Chrono est un dessin original et peut être publiée.
 - **Réglages** (roue crantée) : fenêtre de la **même largeur que l'encart blanc du bandeau**, **collée dessous**

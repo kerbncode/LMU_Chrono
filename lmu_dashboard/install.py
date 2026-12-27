@@ -39,23 +39,39 @@ def create_shortcut():
     return True
 
 
+def windows_uninstaller():
+    """Chemin du désinstalleur d'Inno Setup (unins000.exe, à côté de l'exécutable) si LMU Chrono a été installé par
+    l'installateur ; None pour l'exécutable seul et depuis le code source."""
+    if not config.FROZEN:
+        return None
+    path = os.path.join(os.path.dirname(sys.executable), "unins000.exe")
+    return path if os.path.exists(path) else None
+
+
 def ensure_shortcut():
-    if not os.path.exists(DONE_MARKER):
+    # Installé : les raccourcis (menu Démarrer, bureau si coché) sont ceux de l'installateur
+    if not windows_uninstaller() and not os.path.exists(DONE_MARKER):
         create_shortcut()
 
 
 def uninstall():
     """Programme la suppression du raccourci, de l'exécutable et du dossier des données, quelques secondes après
     l'arrêt du programme (un programme en cours ne peut pas supprimer son propre fichier ni sa base ouverte).
-    Réservé à l'exécutable : depuis le code source, le dossier des données est celui du projet."""
+    Installé par l'installateur, c'est son désinstalleur qui s'en charge (raccourcis, exécutable, données, entrée
+    dans les applications de Windows). Réservé à l'exécutable : depuis le code source, le dossier des données est
+    celui du projet."""
     if not config.FROZEN or os.path.basename(config.DATA_DIR) != config.APP_NAME:
         raise RuntimeError(t("uninstall_exe_only"))
-    commands = [
-        "ping 127.0.0.1 -n 6 > nul",   # attente d'environ 5 secondes, le temps que LMU Chrono se ferme
-        f'del /f /q "{shortcut_path()}"',
-        f'del /f /q "{sys.executable}"',
-        f'rmdir /s /q "{config.DATA_DIR}"',
-    ]
+    unins = windows_uninstaller()
+    commands = ["ping 127.0.0.1 -n 6 > nul"]   # attente d'environ 5 secondes, le temps que LMU Chrono se ferme
+    if unins:
+        commands.append(f'"{unins}" /SILENT')
+    else:
+        commands += [
+            f'del /f /q "{shortcut_path()}"',
+            f'del /f /q "{sys.executable}"',
+            f'rmdir /s /q "{config.DATA_DIR}"',
+        ]
     # L'exécutable PyInstaller place ses sous-processus dans un « job » Windows fermé avec lui : une commande lancée
     # directement serait tuée à l'arrêt du programme. Elle est donc créée par le service WMI, hors de ce job,
     # sans fenêtre (ShowWindow = 0).

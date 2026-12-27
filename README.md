@@ -20,12 +20,17 @@ Your times are compared with the community's reference times.
 
 ## Installation
 
-1. Download **`LMU-Chrono.exe`** from the repository's [Releases](../../releases/latest) page. Python is not needed.
-2. Put it anywhere you like (for example in `Documents`) and double-click it.
-3. Windows may show “Windows protected your PC”, because the executable is not signed. Click **More info**, then
+1. Download **`LMU-Chrono-Setup.exe`** from the repository's [Releases](../../releases/latest) page. Python is not
+   needed.
+2. Run it and follow the steps (no administrator rights needed). The dashboard opens at the end.
+3. Windows may show “Windows protected your PC”, because the installer is not signed. Click **More info**, then
    **Run anyway**.
 
-On first launch, a **LMU Chrono** shortcut is created on your desktop. The dashboard then opens in your browser.
+The installer adds LMU Chrono to the Start menu (and to the desktop if you tick the option) and to Windows' list of
+installed apps. To update, run the new installer: it replaces the old version and keeps your data.
+
+**Portable version**: if you prefer not to install anything, download **`LMU-Chrono.exe`** instead and put it
+anywhere you like. On first launch, a **LMU Chrono** shortcut is created on your desktop.
 
 > **Tip**: start Le Mans Ultimate (the main menu is enough) before the first launch of the dashboard. The track maps
 > are provided by the game while it is running. If they are missing, the page reminds you: start the game, then
@@ -82,8 +87,9 @@ in `%LOCALAPPDATA%\LMU Chrono\lmu-chrono.log`.
 
 **Uninstall**
 
-Settings (gear) > **Uninstall LMU Chrono…**: the program, its shortcut and its data are deleted. Nothing is installed
-anywhere else, not even in the registry.
+Settings (gear) > **Uninstall LMU Chrono…** (or Windows' *Installed apps* list, if you used the installer): the
+program, its shortcuts and its data are deleted. With the portable version, nothing is installed anywhere else, not
+even in the registry.
 
 ## Credits and notices
 
@@ -94,6 +100,13 @@ anywhere else, not even in the registry.
 - **Logos, flags, fonts and track maps**: they come from *Le Mans Ultimate*. They are read from the player's own
   installation, on first launch, and are **not** distributed with this project. The flags are those of
   [flag-icons](https://github.com/lipis/flag-icons) (MIT license), which the game embeds.
+- **Icons**: the GitHub logo is the “mark-github” icon from [Octicons](https://github.com/primer/octicons) (MIT
+  license; the GitHub logo is a trademark of GitHub, Inc.). The settings gear is the “settings” icon from
+  [Material Design Icons](https://github.com/google/material-design-icons) (Apache License 2.0). The LMU Chrono icon
+  is an original drawing.
+- **Libraries** bundled in the executable: [pystray](https://github.com/moses-palmer/pystray) (LGPL-3.0) and
+  [Pillow](https://github.com/python-pillow/Pillow) (HPND license). The installer is built with
+  [Inno Setup](https://jrsoftware.org/isinfo.php).
 - **Unofficial** fan project, not affiliated with Motorsport Games, Studio 397 or the rights holders of Le Mans
   Ultimate. *Le Mans Ultimate* and the brands mentioned belong to their respective owners.
 
@@ -117,6 +130,7 @@ described at the top of [`lmu.py`](lmu.py), and `python lmu.py --help` lists the
 | `lmu_dashboard/` | The code: `data.py` (XML results, SQLite database, reference times), `web.py` and `web_template.html` (page), `assets.py` and `trackmaps.py` (game files), `server.py` (refresh, settings), `tray.py` (icon near the clock), `install.py` (shortcut, uninstall), `i18n.py` (texts of the Python side), etc. |
 | `lmu_dashboard/resources/` | The LMU Chrono icon, drawn by `tools/make_icon.py`. |
 | `build_exe.bat` | Builds `dist\LMU-Chrono.exe`. |
+| `installer/` | The Inno Setup script that builds `dist\LMU-Chrono-Setup.exe` from the executable. |
 
 **Languages**: everything the user sees exists in French and English: the page (`I18N` in `web_template.html`), the
 Python side (`lmu_dashboard/i18n.py`), and this README (`README.md` and `README.fr.md`, to be updated together).
