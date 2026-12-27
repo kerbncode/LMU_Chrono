@@ -429,20 +429,31 @@
   .empty-state { padding: 36px 0 30px; white-space: normal; }
   .empty-title { font: normal 18px/1.45 var(--ff-heading); color: var(--ink); text-transform: uppercase; letter-spacing: 1px; }
   .empty-hint { margin-top: 6px; font-size: 14px; color: var(--ink-3); }
-  .notices {
-    width: var(--table-w, 100%); max-width: 100%; margin: 14px auto 0; padding: 8px 14px; border-radius: 8px;
-    border-left: 3px solid var(--t-mid); background: color-mix(in srgb, var(--surface) 70%, transparent);
-    font-size: 13px; color: var(--ink-2);
+  /* Messages d'aide et bandeau de mise à jour : plaque. Une pastille de couleur coupée en biais (comme le badge NEW)
+     porte un drapeau ; titre en Antonio de la couleur de la pastille, texte en Antonio. Jaune : à lire ; bleu : nouveauté. */
+  .notices, .update-banner {
+    --plate: var(--t-mid);
+    width: var(--table-w, 100%); max-width: 100%; margin: 14px auto 0; border-radius: 10px; overflow: hidden;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
   }
-  .notices p { margin: 0; }
-  .update-banner {
-    width: var(--table-w, 100%); max-width: 100%; margin: 14px auto 0; padding: 7px 8px 7px 14px; border-radius: 8px;
-    display: flex; align-items: center; gap: 14px;
-    border-left: 3px solid var(--lmu-blue); background: color-mix(in srgb, var(--lmu-blue) 15%, var(--surface));
-    font-size: 13px; color: var(--ink);
+  .update-banner { --plate: var(--lmu-blue); }
+  .notices:not([hidden]) { display: flex; flex-direction: column; }
+  .notice + .notice { border-top: 1px solid var(--line); }
+  .gear-inline { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: currentColor; }
+  .notice.error { --plate: var(--lmu-red); }
+  .notice.error .plate-flag { color: #fff; }
+  .notice, .update-banner:not([hidden]) { display: flex; align-items: center; }
+  .plate-flag {
+    flex: none; align-self: stretch; display: grid; place-items: center; margin-right: -4px; padding: 0 24px 0 16px;
+    background: var(--plate); color: #14161c; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
   }
-  .update-text { flex: 1; min-width: 0; }
-  .update-text b { font-weight: 700; }
+  .plate-flag svg { width: 20px; height: 20px; fill: currentColor; }
+  .notice-body, .update-text { flex: 1; min-width: 0; padding: 6px 16px 6px 20px; }
+  .plate-title, .plate-text { font: normal 15px/1.3 var(--ff-heading); }
+  .plate-title { margin-right: 5px; color: var(--plate); letter-spacing: 1px; text-transform: uppercase; }
+  .plate-text { color: var(--ink-2); letter-spacing: .5px; }
+  .update-banner { padding-right: 8px; }
+  .update-banner > :not(.plate-flag):not(.update-text) { margin-left: 14px; }
   .update-link {
     flex: none; padding: 5px 14px; border-radius: 6px; background: var(--lmu-deep); color: #fff;
     font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
@@ -537,6 +548,7 @@
   </header>
 
   <div class="update-banner" id="update-banner" role="status" hidden>
+    <span class="plate-flag" id="update-flag"></span>
     <span class="update-text" id="update-text"></span>
     <button type="button" class="update-link" id="update-now" hidden></button>
     <a class="update-link" id="update-link" target="_blank" rel="noopener"></a>
@@ -618,11 +630,16 @@ const I18N = {
     empty_title: "Aucune session en {tab} pour l'instant",
     empty_hint: "Tes meilleurs temps apparaîtront ici après ta première qualification ou course dans cette classe.",
     no_data: "Aucune donnée.",
-    notice_game_missing: "Le Mans Ultimate est introuvable : indiquez son dossier dans les réglages (roue crantée, en haut à droite).",
-    notice_no_session: "Aucune session trouvée : jouez une qualification ou une course dans Le Mans Ultimate, puis cliquez sur ↻.",
-    notice_missing_maps: "Tracé manquant pour {n} circuit(s) : lancez Le Mans Ultimate (le menu principal suffit), puis cliquez sur ↻.",
+    notice_game_missing_title: "Le Mans Ultimate est introuvable",
+    notice_game_missing_text: "Indiquer l'emplacement du dossier dans les réglages ⚙",
+    notice_no_session_title: "Grille vide",
+    notice_no_session_text: "Aucune session trouvée, jouer une qualification ou une course dans Le Mans Ultimate, puis cliquer sur ↻.",
+    notice_missing_maps_title: "Tracé manquant pour {n} circuit(s)",
+    notice_missing_maps_text: "Lancer Le Mans Ultimate (le menu principal suffit), puis cliquer sur ↻.",
     repo_label: "Projet sur GitHub",
-    update_text: "Une nouvelle version de LMU Chrono est disponible : <b>{latest}</b> (vous avez la {current}).",
+    plate_colon: " :",
+    update_title: "Une nouvelle version est disponible",
+    update_text: "LMU Chrono {latest} (vous avez la {current}).",
     update_link: "Télécharger la mise à jour",
     update_now: "Mettre à jour",
     update_details: "Notes de version",
@@ -676,11 +693,16 @@ const I18N = {
     empty_title: "No session in {tab} yet",
     empty_hint: "Your best times will appear here after your first qualifying or race in this class.",
     no_data: "No data.",
-    notice_game_missing: "Le Mans Ultimate not found: set its folder in the settings (gear icon, top right).",
-    notice_no_session: "No session found: play a qualifying or a race in Le Mans Ultimate, then click ↻.",
-    notice_missing_maps: "Track map missing for {n} track(s): start Le Mans Ultimate (the main menu is enough), then click ↻.",
+    notice_game_missing_title: "Le Mans Ultimate not found",
+    notice_game_missing_text: "Set the folder location in the settings ⚙",
+    notice_no_session_title: "Empty grid",
+    notice_no_session_text: "No session found, play a qualifying or a race in Le Mans Ultimate, then click ↻.",
+    notice_missing_maps_title: "Track map missing for {n} track(s)",
+    notice_missing_maps_text: "Start Le Mans Ultimate (the main menu is enough), then click ↻.",
     repo_label: "Project on GitHub",
-    update_text: "A new version of LMU Chrono is available: <b>{latest}</b> (you have {current}).",
+    plate_colon: ":",
+    update_title: "A new version is available",
+    update_text: "LMU Chrono {latest} (you have {current}).",
     update_link: "Download the update",
     update_now: "Update now",
     update_details: "Release notes",
@@ -753,6 +775,10 @@ const trackName = r => r.short_name || r.circuit;
 
 // Le bouton d'actualisation appelle le serveur local (LMU Chrono lancé) ; ouverte en fichier, la page ne peut pas le faire
 const SERVED = location.protocol.startsWith("http");
+// Drapeau des plaques (messages d'aide, mise à jour), dessin original
+// Roue crantée des réglages, en petit dans un texte (le « ⚙ » des textes est remplacé par elle)
+const gearInline = () => `<svg class="gear-inline" viewBox="0 0 24 24" aria-hidden="true">${$("settings-btn").querySelector("svg").innerHTML}</svg>`;
+const FLAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h2v20H4z"/><path d="M6 3.5c2.5-1.6 4.6-1.6 7 0s4.5 1.6 7 0v9c-2.5 1.6-4.6 1.6-7 0s-4.5-1.6-7 0z"/></svg>';
 
 // Textes fixes du HTML (data-i18n, data-i18n-aria) et pied de page, dans la langue en vigueur
 function applyStatic() {
@@ -768,7 +794,9 @@ function renderHeader() {
   $("favicon").href = DATA.favicon;
   $("player").textContent = DATA.player;
   // Messages d'aide : { key, n } produits par Python, traduits ici
-  $("notices").innerHTML = DATA.notices.map(n => `<p>${esc(t(n.key, n))}</p>`).join("");
+  // Chaque message a un titre et un texte (clés « <clé>_title » et « <clé>_text »)
+  $("notices").innerHTML = DATA.notices.map(n => `<div class="notice${n.key === "notice_game_missing" ? " error" : ""}"><span class="plate-flag">${FLAG_SVG}</span>
+    <div class="notice-body"><b class="plate-title">${esc(t(n.key + "_title", n) + t("plate_colon"))}</b><span class="plate-text">${esc(t(n.key + "_text", n)).replace("⚙", gearInline())}</span></div></div>`).join("");
   $("notices").hidden = !DATA.notices.length;
   if (asset(DATA.logo)) {
     $("brand-logo").src = asset(DATA.logo);
@@ -801,7 +829,8 @@ function renderUpdate() {
   const banner = $("update-banner");
   banner.hidden = !updateInfo;
   if (!updateInfo) return;
-  $("update-text").innerHTML = t("update_text", { latest: esc(updateInfo.version), current: "v" + esc(DATA.version) });
+  $("update-flag").innerHTML = FLAG_SVG;
+  $("update-text").innerHTML = `<b class="plate-title">${esc(t("update_title") + t("plate_colon"))}</b><span class="plate-text">${esc(t("update_text", { latest: updateInfo.version, current: "v" + DATA.version }))}</span>`;
   // Version installée, page servie par LMU Chrono : bouton de mise à jour en un clic ; sinon, lien vers la version
   const oneClick = DATA.can_update && SERVED;
   $("update-now").hidden = !oneClick;

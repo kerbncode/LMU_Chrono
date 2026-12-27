@@ -175,6 +175,12 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   le choix mémorisé (`localStorage` `lmu-theme`, réglé dans la roue crantée : Automatique / Clair / Sombre) ou, à
   défaut, le thème du système. Les couleurs sombres dépendent de `[data-theme="dark"]`, jamais de
   `@media (prefers-color-scheme)`. En thème clair, les tracés blancs sont inversés en gris foncé.
+- **Plaques** (messages d'aide et bandeau « nouvelle version », sous le bandeau du haut) : fond discret aux coins
+  arrondis (10 px), **pastille coupée en biais** (comme le badge NEW) portant un **drapeau** dessiné pour le projet
+  (`FLAG_SVG`), **jaune** (`--t-mid`) pour les messages à lire, **bleue** (`--lmu-blue`) pour la mise à jour. Titre
+  en Antonio majuscules de la couleur de la pastille, texte en Antonio (même police, 15 px), peu de marge en haut et
+  en bas. Chaque message a deux textes dans `I18N` : `<clé>_title` et `<clé>_text` (Python n'envoie que la clé). Le titre est suivi de « : » (clé `plate_colon` : « ␣: » en français, « : » en anglais) et le texte commence par une majuscule. Couleurs utilisées : jaune (attention), bleu (mise à jour), **rouge** (`.notice.error`, drapeau blanc : « Le Mans Ultimate est introuvable »). **Rappeler à l'utilisateur plus tard** les autres drapeaux (vert succès, damier records) et les idées « Arrêt aux stands », « Tour de formation ». « Grille vide » = titre du message jaune quand aucune classe n'a de session (pas l'état d'une classe vide, qui garde « Aucune session en X pour l'instant »).
+  Variantes essayées puis supprimées : titre souligné centré, bandeau jaune plein.
 - **Badge « NEW »** (nouveau record ; Heebo gras droit, blanc sur une forme rouge aux coins arrondis (3 px), coupée
   en biais à droite et dessinée par deux pseudo-éléments, car un clip-path ne sait pas arrondir ; 12 px
   de haut, texte centré : 2 px de rouge au-dessus et en dessous ; à la place de l'étoile à côté du temps ; ancien
@@ -276,7 +282,7 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
 - **Mise à jour** : la page (`checkUpdate` dans `web_template.html`) interroge l'API publique de GitHub
   (`/repos/<github_repo>/releases/latest`, dépôt `kerbncode/LMU_Chrono`, réglé dans `config.json`), au plus toutes les
   6 heures (résultat gardé dans `localStorage`), et la compare à `DATA.version`. Si la release est plus récente, un
-  **bandeau bleu sous l'en-tête** propose le lien de la page de la release ; sa croix le masque pour cette version
+  **plaque bleue sous l'en-tête** (voir « Plaques ») propose le lien de la page de la release ; sa croix le masque pour cette version
   seulement. Rien n'est vérifié (ni affiché) avec la version `dev`, hors connexion, ou si GitHub répond mal. Les
   pré-versions sont ignorées par `/releases/latest`. Les textes du bandeau sont dans `I18N` (`update_*`).
 - **Numéro de version** : jamais à la main. Le workflow remplace la clé `version` de `config.json` (`"dev"` dans le
