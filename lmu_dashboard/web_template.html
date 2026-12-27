@@ -95,13 +95,12 @@
         color-mix(in srgb, var(--lmu-pink) var(--band), transparent) 93%) fixed,
       var(--bg);
   }
-  /* Largeur max de la page : 1520px, ou celle du tableau si elle est plus grande (--table-full-w, posée par
-     measureColumns()) : la barre de défilement horizontale n'apparaît que si la fenêtre est trop étroite */
+  /* 1520 px, ou la largeur du tableau si elle est plus grande (--table-full-w, posée par measureColumns()) */
   .wrap { max-width: max(1520px, calc(var(--table-full-w, 0px) + 40px)); margin: 0 auto; padding: 20px 20px 48px; }
 
-  /* En-tête : bandeau compact aux couleurs de l'écran titre du jeu */
+  /* Bandeau aux couleurs de l'écran titre du jeu ; sans overflow: hidden, le menu des réglages en sort par le bas */
   header {
-    position: relative; overflow: hidden; isolation: isolate;
+    position: relative; isolation: isolate; z-index: 30;
     padding: 16px 26px; border-radius: 16px; color: #fff;
     display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; justify-content: space-between;
     background: linear-gradient(118deg,
@@ -112,14 +111,12 @@
       var(--lmu-pink) 90%);
     box-shadow: 0 10px 30px rgba(20, 22, 40, .25);
   }
-  header::before {
-    /* fines rayures diagonales, comme sur l'écran titre */
-    content: ""; position: absolute; inset: 0; z-index: -1;
+  header::before {   /* fines rayures diagonales, comme sur l'écran titre */
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
     background: repeating-linear-gradient(118deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 18px);
     mask: linear-gradient(90deg, #000 0 30%, transparent 55%, transparent 80%, #000);
   }
   .brand { display: flex; align-items: center; gap: 22px; }
-  /* Monogramme « LM » du jeu, en blanc intégral */
   .brand-logo { height: 42px; width: auto; display: block; filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0, 0, 0, .25)); }
   /* Remplaçant du logo si le jeu n'a pas pu être lu */
   .brand-mark {
@@ -129,29 +126,24 @@
   }
   .brand-text { padding-left: 22px; border-left: 2px solid rgba(255, 255, 255, .45); }
   h1 { margin: 0; font: normal 26px/1.1 var(--ff-heading); letter-spacing: .5px; text-transform: uppercase; }
-  /* Classe affichée après le titre, dans une pastille blanche (comme l'encart des boutons) à la couleur de la classe */
   .h1-class {
     display: inline-block; margin-left: 12px; padding: 0 8px 0.06em; border-radius: 6px; vertical-align: 0.1em;
     background: rgba(255, 255, 255, .92); color: var(--c); font-size: .8em;
   }
-  /* Nom du joueur sous le titre */
   .sub { margin-top: 3px; font: normal 16px/1.1 var(--ff-heading); letter-spacing: .5px; text-transform: uppercase;
          color: rgba(255, 255, 255, .85); }
 
-  /* Encart blanc à droite du bandeau (badges de classe, séparateur, bouton d'actualisation) :
-     fait ressortir les badges comme sur l'écran de résultats du jeu */
+  /* Encart blanc (badges, actualisation, réglages), opaque : le menu des réglages s'y raccorde sans transparence */
   .controls {
-    display: flex; align-items: center; gap: 8px; padding: 5px;
-    background: rgba(255, 255, 255, .92); border-radius: 12px;
+    position: relative; display: flex; align-items: center; gap: 8px; padding: 5px;
+    background: #fff; border-radius: 12px;
   }
   .controls-sep { width: 1px; align-self: stretch; margin: 6px 2px; background: rgba(20, 22, 28, .2); }
   .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
   .tab { appearance: none; border: none; background: none; padding: 2px 4px; cursor: pointer; display: inline-flex; }
-  /* Badge de classe repris de l'interface du jeu (écran de résultats, Bin\UI.zip : .race-table .vehicle-class-label),
-     ajusté d'après des captures du jeu (coins, taille du texte, triangle ELMS).
-     Version 1 (repos)              : fond blanc, texte et cadre à la couleur de la classe
-     Version 2 (survol / sélection) : règle .highlight du jeu, fond à la couleur de la classe, texte blanc
-     Taille : carré de --badge-size ; tout le reste en découle. */
+  /* Badge de classe repris du jeu (.race-table .vehicle-class-label de Bin\UI.zip). Au repos : fond blanc, texte et
+     cadre à la couleur de la classe ; au survol / sélectionné : fond à la couleur de la classe, texte blanc.
+     Tout découle de --badge-size. */
   .class-badge {
     --badge-size: 32px;
     box-sizing: border-box; display: flex; justify-content: center; align-items: center;
@@ -164,17 +156,15 @@
     /* Antonio place ses majuscules sous le centre de la ligne : on remonte le texte pour le centrer verticalement */
     padding: 0 0 0.12em;
   }
-  /* 2 lettres (HY, P2, P3) : texte plus grand, comme dans le jeu ; 3 lettres (GT3, GTE) : taille limitée par la largeur du carré */
+  /* 2 lettres (HY, P2, P3) : texte plus grand, comme dans le jeu */
   .class-badge.short { font-size: calc(var(--badge-size) * 0.75); }
-  /* Le jeu retire le cadre (border: none) ; ici il prend la couleur du fond pour que le badge ne change pas de taille */
+  /* Le cadre prend la couleur du fond (le jeu le retire) pour que le badge ne change pas de taille */
   .tab:hover .class-badge,
   .tab[aria-selected="true"] .class-badge {
     border-color: var(--c); background-color: var(--c); color: rgb(255, 255, 255);
   }
-  /* Triangle de coin (LMP2 ELMS), règle .vehicle-class-label.lmp2_elms::after du jeu : collé au coin extérieur
-     (par-dessus le cadre), côtés d'environ 38 % du badge, arrondi comme le coin ; visible dans les deux versions.
-     Découpé au bord extérieur du badge : quand le badge tombe sur une position fractionnaire, le cadre est
-     calé sur le pixel entier mais pas le triangle, qui dépassait alors d'un pixel en haut */
+  /* Triangle de coin (LMP2 ELMS, .vehicle-class-label.lmp2_elms::after du jeu). Découpé au bord du badge : en position
+     fractionnaire, le cadre est calé sur le pixel entier mais pas le triangle, qui dépasserait d'un pixel */
   .class-badge.corner { position: relative; overflow: clip; overflow-clip-margin: border-box; }
   .class-badge.corner::after {
     content: ""; position: absolute;
@@ -184,7 +174,6 @@
     border-top-right-radius: calc(var(--badge-size) * 0.14);
   }
 
-  /* Boutons icône de l'encart : actualisation des données XML (date de mise à jour en info-bulle), réglages */
   .icon-btn {
     appearance: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
     border: none; background: transparent; color: #14161c;
@@ -198,29 +187,75 @@
   .icon-btn.busy .ico { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Réglages (roue crantée) : fenêtre sous le bouton, hors du bandeau (qui masque ce qui dépasse) */
+  /* Réglages : fenêtre collée sous l'encart blanc, dont elle partage les bords (placée dans .controls, left / right: 0 :
+     même calage au pixel à tous les zooms). Elle passe DERRIÈRE l'encart opaque (z-index négatif) et commence 12 px
+     au-dessus de son bord bas, là où commence l'arrondi : seuls les creux des coins la laissent voir, sans raccord
+     ni liseré. Ces 12 px s'ajoutent à la marge intérieure du haut. Ombre vers le bas seulement. */
   .settings {
-    position: absolute; z-index: 40; width: min(420px, calc(100vw - 32px)); padding: 6px 18px 16px;
-    background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+    position: absolute; z-index: -1; top: calc(100% - 12px); left: 0; right: 0; box-sizing: border-box;
+    padding: 18px 18px 16px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-top: none;
+    border-radius: 0 0 12px 12px; box-shadow: 0 20px 26px -12px rgba(0, 0, 0, .4);
   }
   .settings-title {
-    padding: 10px 0 6px; margin-bottom: 12px; border-bottom: 2px solid var(--c);
+    padding: 10px 0 6px; margin-bottom: 4px; border-bottom: 2px solid var(--c);
     font: normal 17px/1.45 var(--ff-heading); letter-spacing: 1px; text-transform: uppercase;
   }
-  .settings label, .settings-label { display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-  /* Choix du thème : trois boutons accolés, le choix actif à la couleur de la classe */
-  .segmented { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .segmented button {
-    flex: 1; appearance: none; border: none; background: none; padding: 7px 8px; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  .settings label, .settings-label {
+    display: block; margin: 12px 0 5px; font: normal 12px/1.45 var(--ff-heading); letter-spacing: 1px;
+    text-transform: uppercase; color: var(--ink);
   }
-  /* Drapeaux du choix de langue (ceux du jeu, 4:3) */
-  .lang-flag { height: 13px; width: calc(13px * 4 / 3); object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
-  .segmented button + button { border-left: 1px solid var(--line); }
-  .segmented button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-  .segmented button[aria-pressed="true"] { background: var(--c); color: #fff; }
+  /* Langue | Thème | GitHub : sections de largeur adaptée à leur contenu, séparées par un pointillé vertical. Le
+     contenu de chacune est centré entre les pointillés (ou le bout du trait de couleur du titre, aux extrémités). */
+  .appearance { display: flex; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .appearance-col { position: relative; flex: 1 1 auto; padding: 1px 14px 3px; text-align: center; }
+  .appearance-col + .appearance-col::before {
+    content: ""; position: absolute; left: 0; top: 10px; bottom: 3px; border-left: 1px dashed var(--ink-3);
+  }
+  .appearance-label {
+    margin: 4px 0 7px; font: normal 12px/1.45 var(--ff-heading); letter-spacing: 1px; text-transform: uppercase;
+    color: var(--ink);
+  }
+  .icon-choice { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 4px 0 0; }
+  /* Choix actif : pleine opacité et halo ; les autres sont estompés */
+  .icon-choice button {
+    appearance: none; box-sizing: border-box; height: 24px; padding: 0; cursor: pointer; overflow: hidden;
+    display: grid; place-items: center; background: none; color: var(--ink); border: none; border-radius: 5px;
+    font: inherit; font-size: 14px; font-weight: 600; line-height: 1;
+    opacity: .5; transition: opacity .15s, box-shadow .15s;
+  }
+  .icon-choice button:hover { opacity: .85; }
+  .icon-choice button[aria-checked="true"] { opacity: 1; box-shadow: 0 0 6px 1px color-mix(in srgb, var(--ink) 55%, transparent); }
+  .swatch { display: block; width: 24px; height: 24px; }
+  .swatch.light { background: #fff; }
+  .swatch.dark { background: #000; }
+  .icon-choice .auto-btn { padding: 0 8px; border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent); }
+  /* Drapeau entier, en 4:3 comme son dessin (un tiers par couleur) ; voir flagWithoutBackdrop */
+  .icon-choice button.flag-btn { width: 32px; }
+  .lang-flag { display: block; height: 24px; width: 32px; max-width: none; }
+  /* Déroulé vers le bas depuis la ligne de départ du menu, cachée derrière l'encart */
+  @keyframes unroll-open {
+    from { clip-path: inset(0 -40px 100% -40px); }
+    to   { clip-path: inset(0 -40px -40px -40px); }
+  }
+  @keyframes unroll-close {
+    from { clip-path: inset(0 -40px -40px -40px); }
+    to   { clip-path: inset(0 -40px 100% -40px); }
+  }
+  .settings:not([hidden]) { animation: unroll-open .3s cubic-bezier(.2, .8, .2, 1) both; }
+  .settings.closing { animation: unroll-close .22s ease-in both; }
+  @media (prefers-reduced-motion: reduce) { .settings { animation: none !important; } }
+  .cursor-tip {   /* nom de l'icône survolée, près du curseur */
+    position: fixed; z-index: 60; pointer-events: none; padding: 4px 8px; border-radius: 4px;
+    background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+  }
+  .repo-btn {
+    display: grid; place-items: center; width: 24px; height: 24px; color: var(--ink); opacity: .75;
+    transition: opacity .15s;
+  }
+  .repo-btn:hover { opacity: 1; }
+  .repo-btn .repo-logo { width: 24px; height: 24px; fill: currentColor; }
   .settings input {
     width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--bg); color: var(--ink); font: inherit; font-size: 14px;
@@ -255,11 +290,10 @@
   }
   .toast.error { border-left-color: var(--t-off); }
 
-  /* Indicateurs sur le fond de la page, sous le bandeau, titre souligné à la couleur de la classe (comme
-     QUALIFICATION / COURSE). Leur largeur suit celle du tableau hors colonne NB (--table-w, posée par measureColumns()). */
+  /* Encarts sous le bandeau, de la largeur du tableau hors colonne NB (--table-w, posée par measureColumns()).
+     Les courts (Circuits, Écart moyen) font la moitié des encarts « valeur | circuit » ; 28 px entre eux, comme
+     entre les blocs du tableau. */
   .kpis {
-    /* Encarts courts (Circuits, Écart moyen) deux fois moins larges que les encarts « valeur | circuit » ;
-       28px entre encarts, comme les espaces entre blocs du tableau */
     display: grid; grid-template-columns: 1fr 2fr 1fr 2fr; gap: 0 28px;
     width: var(--table-w, 100%); max-width: 100%; margin: 0 auto 24px; padding-top: 12px;
   }
@@ -269,23 +303,21 @@
     font: normal 15px/1.45 var(--ff-heading); letter-spacing: 1px; text-transform: uppercase; color: var(--ink);
   }
   .kpi .value { font: normal 26px/1.15 var(--ff-heading); margin-top: 10px; font-variant-numeric: tabular-nums; }
-  /* Valeur + circuit (Meilleur écart, Dernière session) : séparés par une barre centrée dans l'encart
-     (grille 1fr | barre | 1fr), contenu centré dans chacune des deux sous-cases */
+  /* Valeur | circuit : barre au centre de l'encart, contenu centré dans chaque moitié */
   .kpi .value.split { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 14px; }
   .kpi .v-main, .kpi .v-track { justify-self: center; white-space: nowrap; }
-  .kpi .v-track { text-transform: uppercase; }   /* nom du circuit en majuscules, comme dans le tableau */
+  .kpi .v-track { text-transform: uppercase; }
   .kpi .v-sep { width: 1px; height: 0.8em; background: color-mix(in srgb, var(--ink) 35%, transparent); }
   .kpi .hint { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
-  /* Encarts cliquables : Meilleur écart / Dernière session → ligne du circuit, Écart moyen → tri par écart */
   .kpi:is([data-circuit], [data-k="avg"]) { cursor: pointer; border-radius: 10px; transition: background .15s; }
   .kpi:is([data-circuit], [data-k="avg"]):hover { background: color-mix(in srgb, var(--c) 12%, transparent); }
   @keyframes flash-row { from { background: color-mix(in srgb, var(--c) 40%, transparent); } to { background: transparent; } }
   tbody tr.flash td { animation: flash-row 2.4s ease-out; }
 
-  /* Tableau « verre » : lignes transparentes (fond flouté au survol seulement), séparateurs marqués, sans bord latéral */
+  /* Tableau « verre » : lignes transparentes, floutées au survol seulement. Largeurs de colonnes posées par
+     measureColumns(). */
   .scroll { overflow-x: auto; }
-  .scroll > table { margin: 0 auto; }   /* tableau centré dans la page */
-  /* Largeurs fixées par measureColumns() (JS) : identiques pour toutes les classes, table pas étirée au-delà de son contenu */
+  .scroll > table { margin: 0 auto; }
   table { width: auto; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
   thead tr.groups th {
     font: normal 17px/1.45 var(--ff-heading); letter-spacing: 1px; text-transform: uppercase; color: var(--ink);
@@ -300,10 +332,8 @@
   thead tr.cols th:hover { color: var(--ink); }
   thead tr.cols th .arrow { opacity: 0; margin-left: 4px; }
   thead tr.cols th.sorted .arrow { opacity: 1; color: var(--ink); }
-  /* Espace vide entre les blocs Circuit / Qualification / Course / Référence. Le trait horizontal y est remplacé
-     par un pointillé : le pointillé CSS natif (dotted) n'a pas d'espacement réglable, les points (2px, vide de
-     --dot-gap) sont donc dessinés par un dégradé répété posé à la place du trait.
-     !important : doit l'emporter sur les traits de l'en-tête (thead tr.groups th…) et le fond de survol */
+  /* Espace entre les blocs : le trait y devient un pointillé dessiné par un dégradé (le pointillé CSS natif n'a pas
+     d'espacement réglable). !important : doit l'emporter sur les traits de l'en-tête et le fond de survol */
   table .spacer {
     width: 28px; padding: 0 !important;
     --dot-color: color-mix(in srgb, var(--ink) 28%, transparent);
@@ -313,12 +343,11 @@
                 left bottom / 100% 2px no-repeat border-box !important;
     backdrop-filter: none !important;
   }
-  thead tr.groups th.spacer { --dot-color: var(--c); }   /* pointillé à la couleur de la classe sous les titres de groupe */
-  /* Pas de pointillé avant « Qualification » (la colonne Circuit n'a pas de trait de couleur à relier) */
+  thead tr.groups th.spacer { --dot-color: var(--c); }
+  /* Pas de pointillé avant « Qualification » : la colonne Circuit n'a pas de trait de couleur à relier */
   thead tr.groups th.blank + th.spacer { --dot-color: transparent; }
-  /* Centrage vertical mesuré sur l'encre, entre les traits de séparation : Heebo dessine chiffres et majuscules
-     1 à 2 px au-dessus du centre de sa ligne (place réservée aux jambages) ; les cellules de texte sont donc
-     descendues d'1 px (6px en haut, 4px en bas). La colonne Circuit (tracé, drapeau, Antonio) reste à 5 / 5. */
+  /* Centrage vertical mesuré sur l'encre, entre les traits : Heebo dessine chiffres et majuscules 1 à 2 px au-dessus
+     du centre de sa ligne, d'où 6 px en haut et 4 en bas. La colonne Circuit reste à 5 / 5. */
   tbody td {
     padding: 6px 12px 4px; vertical-align: middle; white-space: nowrap;
     background: transparent;
@@ -329,34 +358,32 @@
     backdrop-filter: blur(12px) saturate(1.3);
   }
 
-  /* Circuit façon écran du jeu : tracé blanc | trait vertical | drapeau + nom en majuscules */
   .circ { display: flex; align-items: center; gap: 12px; }
   .cg-visual { flex: 0 0 auto; width: 58px; height: 40px; display: grid; place-items: center; }
   .cg-visual img { max-width: 58px; max-height: 40px; object-fit: contain; }
-  /* Tracés dessinés en blanc (comme dans le jeu) : passés en gris foncé sur fond clair */
+  /* Tracés blancs (comme dans le jeu) : gris foncé sur fond clair */
   [data-theme="light"] .cg-visual img { filter: invert(1) brightness(.35); }
   .cg-sep { flex: 0 0 auto; width: 1px; align-self: stretch; margin: 2px 0; background: color-mix(in srgb, var(--ink) 55%, transparent); }
-  /* Drapeau + nom : le drapeau a la hauteur des lettres (majuscules d'Antonio = 0.85 em) et est centré sur elles */
+  /* Le drapeau a la hauteur des majuscules d'Antonio (0.85 em) */
   .cg-label { display: flex; align-items: center; gap: 0.6em; font-family: var(--ff-heading); font-size: 17px; line-height: 1; }
   .cg-flag { flex: 0 0 auto; height: 0.85em; width: calc(0.85em * 4 / 3); object-fit: cover; }
   .cg-name {
     text-transform: uppercase; letter-spacing: 0.3px; color: var(--ink);
-    padding-bottom: 0.25em;  /* Antonio place ses majuscules sous le centre de la ligne : on les remonte au centre */
+    padding-bottom: 0.25em;  /* Antonio place ses majuscules sous le centre de la ligne */
   }
-  tbody td:first-child { padding-block: 5px; }   /* colonne Circuit : déjà centrée (voir tbody td) */
+  tbody td:first-child { padding-block: 5px; }
 
-  /* Colonne NB (sessions roulées), au plus juste : 4 chiffres, largeur posée par measureColumns() */
+  /* Colonne NB : 4 chiffres au plus juste (largeur posée par measureColumns()) */
   tbody td.sessions { padding-inline: 4px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 600; }
-  /* En-tête court (« Nb ») ; la flèche de tri est posée par-dessus pour ne pas élargir la colonne */
+  /* La flèche de tri est posée par-dessus pour ne pas élargir la colonne */
   thead tr.cols th.num { position: relative; padding-inline: 4px; text-align: center; }
   thead tr.cols th.num .arrow { position: absolute; margin-left: 1px; }
 
-  /* Voiture : logo de la marque (jeu) + modèle. flex (et non inline-flex) : le bloc est centré verticalement
-     dans la cellule comme le temps, au lieu d'être posé sur la ligne de base du texte */
+  /* flex (et non inline-flex) : le bloc est centré dans la cellule, au lieu d'être posé sur la ligne de base */
   .car { color: var(--ink-2); font-size: 13px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
   .brand-car { display: flex; align-items: center; gap: 8px; }
   .brand-car > span:last-child { position: relative; top: 1px; }   /* modèle : son encre est 1 px plus haute que le logo */
-  /* Logos du jeu (en couleurs, proportions variables) : version fond clair par défaut, version fond sombre en thème sombre */
+  /* Logos du jeu : version fond clair, ou fond sombre en thème sombre */
   .logo { flex: 0 0 auto; width: auto; max-width: 46px; height: 22px; object-fit: contain; }
   .logo.on-dark { display: none; }
   [data-theme="dark"] .logo.on-light { display: none; }
@@ -366,10 +393,8 @@
   .time.best { color: var(--ink); font-weight: 700; }
   .time.best::after { content: "★"; font-size: 11px; margin-left: 5px; color: var(--t-alien); vertical-align: 1px; }
   .time.other { color: var(--ink-2); font-weight: 400; }
-  /* Badge « NEW » (nouveau record), à la place de l'étoile à côté du temps : texte blanc gras, centré, sur une
-     forme rouge aux coins arrondis, coupée en biais à droite. Un clip-path ne sait pas arrondir : la forme est
-     dessinée sous le texte par deux pseudo-éléments arrondis, un rectangle (bord gauche droit) et un
-     parallélogramme incliné qui forme le bord droit (6 px de biais sur 12 px de haut, soit 26,57°). */
+  /* Badge « NEW » (à la place de l'étoile) : forme rouge arrondie, coupée en biais à droite. Un clip-path ne sait pas
+     arrondir : elle est faite de deux pseudo-éléments, un rectangle et un parallélogramme (6 px de biais sur 12). */
   .time.has-record::after { content: none; }
   .record-badge {
     display: inline-block; position: relative; isolation: isolate; margin-left: 6px; padding: 1px 9px 0 3px;
@@ -381,14 +406,13 @@
   }
   .record-badge::before { left: 0; right: 6px; }
   .record-badge::after { left: 40%; right: 6px; transform: skewX(-26.57deg); transform-origin: 0 100%; }
-  /* Date sur deux lignes : remise à 5 / 5 (centrée sur l'encre, mesurée entre les traits) */
+  /* Date sur deux lignes : 5 / 5 (centrée sur l'encre) */
   tbody td.date-cell { padding-top: 5px; padding-bottom: 5px; }
   .day { display: block; color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
   .hour { display: block; color: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.2; }
   .empty { color: var(--ink-3); }
   .alien { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 
-  /* Écart au temps de référence : pourcentage, jauge graduée par palier, palier */
   .gap { display: flex; align-items: center; gap: 10px; }
   .gap .pct { font-variant-numeric: tabular-nums; font-weight: 700; width: 58px; text-align: right; }
   .meter { position: relative; flex: 0 0 96px; height: 8px; background: var(--track); border-radius: 4px; }
@@ -400,22 +424,17 @@
     color: var(--tier); background: color-mix(in srgb, var(--tier) 14%, transparent);
   }
 
-  /* Page d'une classe sans session : message centré sous l'en-tête du tableau */
   .none-row td { text-align: center; color: var(--ink-3); padding: 28px; }
   tbody tr.none-row:hover td { background: transparent; backdrop-filter: none; }
   .empty-state { padding: 36px 0 30px; white-space: normal; }
   .empty-title { font: normal 18px/1.45 var(--ff-heading); color: var(--ink); text-transform: uppercase; letter-spacing: 1px; }
   .empty-hint { margin-top: 6px; font-size: 14px; color: var(--ink-3); }
-  footer { margin-top: 18px; color: var(--ink-3); font-size: 12px; }
-  footer a { color: inherit; }
-  /* Messages d'aide (premier lancement : aucune session, tracés manquants) */
   .notices {
     width: var(--table-w, 100%); max-width: 100%; margin: 14px auto 0; padding: 8px 14px; border-radius: 8px;
     border-left: 3px solid var(--t-mid); background: color-mix(in srgb, var(--surface) 70%, transparent);
     font-size: 13px; color: var(--ink-2);
   }
   .notices p { margin: 0; }
-  /* Bandeau « nouvelle version disponible » : même largeur que les encarts, lien vers la release, bouton pour le masquer */
   .update-banner {
     width: var(--table-w, 100%); max-width: 100%; margin: 14px auto 0; padding: 7px 8px 7px 14px; border-radius: 8px;
     display: flex; align-items: center; gap: 14px;
@@ -456,7 +475,6 @@
         <div class="sub" id="player"></div>
       </div>
     </div>
-    <!-- Encart à droite du bandeau : boutons de classe | séparateur | actualisation -->
     <div class="controls">
       <nav class="tabs" id="tabs" role="tablist"></nav>
       <span class="controls-sep" aria-hidden="true"></span>
@@ -465,18 +483,33 @@
       <button class="icon-btn" id="settings-btn" data-i18n-aria="settings_title" aria-haspopup="dialog" aria-expanded="false">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
       </button>
-    </div>
-  </header>
 
+  <!-- Menu des réglages : dans l'encart blanc, pour partager ses bords au pixel près -->
   <div class="settings" id="settings" role="dialog" data-i18n-aria="settings_title" hidden>
     <div class="settings-title" data-i18n="settings_title"></div>
-    <div class="settings-label" id="lang-label" data-i18n="lang_label"></div>
-    <div class="segmented" id="lang-choice" role="radiogroup" aria-labelledby="lang-label"></div>
-    <div class="settings-label" id="theme-label" data-i18n="theme_label"></div>
-    <div class="segmented" id="theme-choice" role="radiogroup" aria-labelledby="theme-label">
-      <button type="button" data-v="auto" data-i18n="theme_auto"></button><button type="button" data-v="light" data-i18n="theme_light"></button><button type="button" data-v="dark" data-i18n="theme_dark"></button>
+    <div class="appearance">
+      <div class="appearance-col">
+        <div class="appearance-label" id="lang-label" data-i18n="lang_label"></div>
+        <div class="icon-choice" id="lang-choice" role="radiogroup" aria-labelledby="lang-label"></div>
+      </div>
+      <div class="appearance-col">
+        <div class="appearance-label" id="theme-label" data-i18n="theme_label"></div>
+        <div class="icon-choice" id="theme-choice" role="radiogroup" aria-labelledby="theme-label">
+          <button type="button" role="radio" data-v="light" data-tip-key="theme_light" data-i18n-aria="theme_light"><span class="swatch light"></span></button>
+          <button type="button" role="radio" data-v="dark" data-tip-key="theme_dark" data-i18n-aria="theme_dark"><span class="swatch dark"></span></button>
+          <button type="button" role="radio" data-v="auto" class="auto-btn" data-tip-key="theme_auto" data-i18n-aria="theme_auto" data-i18n="theme_auto_short"></button>
+        </div>
+      </div>
+      <div class="appearance-col" id="repo-col">
+        <div class="appearance-label">GitHub</div>
+        <div class="icon-choice">
+          <a class="repo-btn" id="repo-link" target="_blank" rel="noopener" data-i18n-aria="repo_label">
+        <!-- Logo GitHub (icône « mark-github » d'Octicons, licence MIT) -->
+        <svg class="repo-logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
+          </a>
+        </div>
+      </div>
     </div>
-    <div class="field-hint" data-i18n="appearance_hint"></div>
     <label for="set-player" data-i18n="player_label"></label>
     <input id="set-player" type="text" spellcheck="false" autocomplete="off">
     <div class="field-hint" id="hint-player"></div>
@@ -495,6 +528,8 @@
       <button type="button" class="btn-link danger" id="uninstall" data-i18n="uninstall"></button>
     </div>
   </div>
+    </div>
+  </header>
 
   <div class="update-banner" id="update-banner" role="status" hidden>
     <span class="update-text" id="update-text"></span>
@@ -523,7 +558,6 @@
       </table>
     </div>
   </div>
-  <footer id="footer"></footer>
 </div>
 
 <script>
@@ -543,8 +577,7 @@ const I18N = {
     settings_offline: "Ouvrez LMU Chrono par son raccourci pour accéder aux réglages",
     lang_label: "Langue",
     theme_label: "Thème",
-    theme_auto: "Automatique", theme_light: "Clair", theme_dark: "Sombre",
-    appearance_hint: "Appliqué tout de suite. Automatique : thème de Windows.",
+    theme_auto: "Automatique", theme_light: "Clair", theme_dark: "Sombre", theme_auto_short: "Auto",
     player_label: "Nom du pilote",
     player_placeholder: "Votre nom de pilote dans le jeu",
     player_hint_detected: "Laisser vide : détection automatique ({name}).",
@@ -582,8 +615,7 @@ const I18N = {
     notice_game_missing: "Le Mans Ultimate est introuvable : indiquez son dossier dans les réglages (roue crantée, en haut à droite).",
     notice_no_session: "Aucune session trouvée : jouez une qualification ou une course dans Le Mans Ultimate, puis cliquez sur ↻.",
     notice_missing_maps: "Tracé manquant pour {n} circuit(s) : lancez Le Mans Ultimate (le menu principal suffit), puis cliquez sur ↻.",
-    footer: "★ meilleur tour de la ligne (base du calcul d'écart) ; « NEW » à sa place : record amélioré lors de la dernière actualisation. Temps de référence : colonne « ~100% » du {link}. Tracés, logos, drapeaux et polices : Le Mans Ultimate, lus dans votre installation du jeu. Projet de fan non officiel, sans lien avec les éditeurs du jeu.",
-    footer_link: "Google Sheets « LMU laptimes » d'Ohne Speed",
+    repo_label: "Projet sur GitHub",
     update_text: "Une nouvelle version de LMU Chrono est disponible : <b>{latest}</b> (vous avez la {current}).",
     update_link: "Télécharger la mise à jour",
     update_close: "Masquer",
@@ -597,8 +629,7 @@ const I18N = {
     settings_offline: "Open LMU Chrono from its shortcut to access the settings",
     lang_label: "Language",
     theme_label: "Theme",
-    theme_auto: "Automatic", theme_light: "Light", theme_dark: "Dark",
-    appearance_hint: "Applied immediately. Automatic: follows the Windows theme.",
+    theme_auto: "Automatic", theme_light: "Light", theme_dark: "Dark", theme_auto_short: "Auto",
     player_label: "Driver name",
     player_placeholder: "Your driver name in the game",
     player_hint_detected: "Leave empty: automatic detection ({name}).",
@@ -636,8 +667,7 @@ const I18N = {
     notice_game_missing: "Le Mans Ultimate not found: set its folder in the settings (gear icon, top right).",
     notice_no_session: "No session found: play a qualifying or a race in Le Mans Ultimate, then click ↻.",
     notice_missing_maps: "Track map missing for {n} track(s): start Le Mans Ultimate (the main menu is enough), then click ↻.",
-    footer: "★ best lap of the row (basis of the gap calculation); “NEW” in its place: record improved at the last refresh. Reference times: “~100%” column of the {link}. Track maps, logos, flags and fonts: Le Mans Ultimate, read from your game installation. Unofficial fan project, not affiliated with the game's publishers.",
-    footer_link: "“LMU laptimes” Google Sheets by Ohne Speed",
+    repo_label: "Project on GitHub",
     update_text: "A new version of LMU Chrono is available: <b>{latest}</b> (you have {current}).",
     update_link: "Download the update",
     update_close: "Dismiss",
@@ -711,7 +741,9 @@ function applyStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
-  $("footer").innerHTML = t("footer", { link: `<a id="sheet-link" href="${esc(DATA.sheet_url)}" target="_blank" rel="noopener">${esc(t("footer_link"))}</a>` });
+  $("repo-col").hidden = !DATA.repo;
+  $("repo-link").href = `https://github.com/${DATA.repo}`;
+  $("repo-link").dataset.tip = DATA.repo;   // nom du dépôt dans la bulle du curseur
 }
 
 function renderHeader() {
@@ -959,10 +991,8 @@ const logoVersions = new Map(DATA.classes.flatMap(c => c.rows).flatMap(r => [r.q
   .flatMap(s => [["on-dark" + asset(s.logo), ["on-dark", asset(s.logo)]], ["on-light" + asset(s.logo_light), ["on-light", asset(s.logo_light)]]]));
 Promise.all([...logoVersions.values()].map(([version, src]) => measureLogo(src, version))).then(alignLogos);
 
-// Largeur de chaque colonne = la plus grande observée sur toutes les classes.
-// On rend toutes les lignes dans un tableau invisible en mise en page automatique, on mesure,
-// puis on impose ces largeurs (colgroup) au tableau affiché : elles ne changent plus d'un onglet à l'autre.
-// Largeur de chaque colonne telle que la donnerait une langue (libellés des en-têtes, textes des cellules)
+// Largeur de chaque colonne dans une langue : toutes les lignes de toutes les classes sont rendues dans un tableau
+// invisible en mise en page automatique, puis mesurées.
 function measureWidths(language) {
   const saved = lang;
   lang = language;
@@ -984,10 +1014,9 @@ function measureWidths(language) {
   return { widths, sessionsIdx };
 }
 
+// Impose ces largeurs (colgroup) au tableau affiché : chaque colonne prend la plus grande de ses largeurs parmi les
+// langues et les classes, donc tableau et encarts gardent leur taille d'un onglet ou d'une langue à l'autre.
 function measureColumns() {
-  // Mêmes proportions dans toutes les langues : chaque colonne prend la plus grande de ses largeurs parmi les
-  // langues. Le français, aux libellés les plus longs, donne les proportions ; l'anglais, plus court, les reprend
-  // (tableau et encarts ne changent pas de taille quand on change de langue, et aucun libellé n'est coupé).
   const measures = Object.keys(I18N).map(measureWidths);
   const sessionsIdx = measures[0].sessionsIdx;
   const widths = measures[0].widths.map((_, i) => Math.max(...measures.map(m => m.widths[i])));
@@ -997,7 +1026,7 @@ function measureColumns() {
   table.insertAdjacentHTML("afterbegin", `<colgroup>${widths.map(w => `<col style="width:${w}px">`).join("")}</colgroup>`);
   const tableW = widths.reduce((a, b) => a + b, 0);
   table.style.width = tableW + "px";
-  // Largeur max de la page, et largeur des encarts : celle du tableau, colonne NB exclue
+  // Largeur des encarts : celle du tableau, colonne NB exclue
   document.documentElement.style.setProperty("--table-full-w", tableW + "px");
   document.documentElement.style.setProperty("--table-w", tableW - widths[sessionsIdx] + "px");
 }
@@ -1026,7 +1055,7 @@ $("cols").addEventListener("click", e => {
   state.sort = th.dataset.key;
   render();
 });
-// Encarts cliquables : Meilleur écart / Dernière session → ligne du circuit (surbrillance) ; Écart moyen → tri par écart
+// Meilleur écart / Dernière session → ligne du circuit (surbrillance) ; Écart moyen → tri par écart
 $("kpis").addEventListener("click", e => {
   const kpi = e.target.closest(".kpi");
   if (!kpi) return;
@@ -1078,9 +1107,8 @@ async function post(path, body) {
   return res.json();
 }
 
-// Changement de langue : tout le texte de la page est refait dans la nouvelle langue, les largeurs de colonnes sont
-// remesurées (les libellés n'ont pas la même longueur), et le choix est enregistré par le serveur (menu de l'icône,
-// messages de mise à jour et page régénérée suivent).
+// Changement de langue : la page est refaite et les colonnes remesurées ; le serveur enregistre le choix (menu de
+// l'icône, messages et page régénérée suivent).
 function refreshLanguage() {
   applyStatic();
   renderHeader();
@@ -1100,17 +1128,50 @@ async function setLanguage(next) {
     toast(t("toast_language_failed", { error: e.message }), true);
   }
 }
-// Choix de la langue : drapeaux du jeu (Royaume-Uni pour l'anglais) et nom de la langue, dans leur propre langue
+// Drapeau français sans son fond blanc pleine largeur : découpé aux coins arrondis du bouton, ce fond puis le bleu
+// laissent des points blancs sur l'arc. Il est réduit à la bande centrale (qui déborde sous le bleu et le rouge).
+function flagWithoutBackdrop(uri) {
+  const head = "data:image/svg+xml;base64,";
+  try {
+    if (!uri || !uri.startsWith(head)) return uri;
+    const svg = atob(uri.slice(head.length));
+    const full = '<path fill="#fff" d="M0 0h640v480H0z"/>';
+    if (!svg.includes(full) || !svg.includes('d="M0 0h213.3v480H0z"')) return uri;
+    return head + btoa(svg.replace(full, '<path fill="#fff" d="M200 0h240v480H200z"/>'));
+  } catch (e) { return uri; }
+}
+// Choix de la langue : drapeaux du jeu (Royaume-Uni pour l'anglais), noms dans leur propre langue
 function buildLangChoice() {
   $("lang-choice").innerHTML = [["fr", "Français"], ["en", "English"]].map(([code, name]) => {
-    const flag = asset(DATA.language_flags?.[code]);
-    return `<button type="button" data-v="${code}" title="${name}">${flag ? `<img class="lang-flag" src="${flag}" alt="">` : ""}<span>${name}</span></button>`;
+    const flag = flagWithoutBackdrop(asset(DATA.language_flags?.[code]));
+    return `<button type="button" role="radio" class="flag-btn" data-v="${code}" data-tip="${name}" aria-label="${name}">${flag ? `<img class="lang-flag" src="${flag}" alt="">` : name}</button>`;
   }).join("");
   showLangChoice();
 }
 function showLangChoice() {
-  document.querySelectorAll("#lang-choice button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === lang));
+  document.querySelectorAll("#lang-choice button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === lang));
 }
+
+// Bulle près du curseur : nom de l'icône survolée (data-tip : texte fixe ; data-tip-key : clé de traduction)
+const cursorTip = document.createElement("div");
+cursorTip.className = "cursor-tip";
+cursorTip.hidden = true;
+document.body.appendChild(cursorTip);
+function moveTip(e) {
+  cursorTip.style.left = Math.min(e.clientX + 14, innerWidth - cursorTip.offsetWidth - 8) + "px";
+  cursorTip.style.top = e.clientY + 18 + "px";
+}
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-tip], [data-tip-key]");
+  if (!el) return;
+  cursorTip.textContent = el.dataset.tipKey ? t(el.dataset.tipKey) : el.dataset.tip;
+  cursorTip.hidden = false;
+  moveTip(e);
+});
+document.addEventListener("mousemove", e => { if (!cursorTip.hidden) moveTip(e); });
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip], [data-tip-key]")) cursorTip.hidden = true;
+});
 $("lang-choice").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b) setLanguage(b.dataset.v);
@@ -1119,12 +1180,6 @@ $("lang-choice").addEventListener("click", e => {
 // Réglages (roue crantée) : langue, thème, nom du pilote, dossier du jeu (vides = détection automatique), désinstallation
 const settingsBtn = $("settings-btn"), settingsPanel = $("settings");
 let settingsData = null;   // dernières valeurs lues sur le serveur
-function placeSettings() {
-  // Fenêtre alignée à droite sous le bouton (elle est hors du bandeau, qui masque ce qui dépasse)
-  const r = settingsBtn.getBoundingClientRect();
-  settingsPanel.style.top = r.bottom + scrollY + 10 + "px";
-  settingsPanel.style.left = Math.max(16, r.right + scrollX - settingsPanel.offsetWidth) + "px";
-}
 function showSettingsError(message) {
   $("settings-error").textContent = message;
   $("settings-error").hidden = !message;
@@ -1147,13 +1202,13 @@ async function openSettings() {
   showLangChoice();
   showThemeChoice();
   showSettingsError("");
+  settingsPanel.classList.remove("closing");
   settingsPanel.hidden = false;
   settingsBtn.setAttribute("aria-expanded", "true");
-  placeSettings();
   $("set-player").focus();
 }
 function showThemeChoice() {
-  document.querySelectorAll("#theme-choice button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === lmuTheme.get()));
+  document.querySelectorAll("#theme-choice button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === lmuTheme.get()));
 }
 $("theme-choice").addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -1162,8 +1217,19 @@ $("theme-choice").addEventListener("click", e => {
   showThemeChoice();
 });
 function closeSettings() {
-  settingsPanel.hidden = true;
+  if (settingsPanel.classList.contains("closing")) return;
   settingsBtn.setAttribute("aria-expanded", "false");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    settingsPanel.hidden = true;
+    return;
+  }
+  // Refermeture : le déroulé se rembobine, puis la fenêtre est masquée
+  settingsPanel.classList.add("closing");
+  settingsPanel.addEventListener("animationend", () => {
+    if (!settingsPanel.classList.contains("closing")) return;
+    settingsPanel.hidden = true;
+    settingsPanel.classList.remove("closing");
+  }, { once: true });
 }
 
 if (!SERVED) {
@@ -1178,7 +1244,6 @@ if (!SERVED) {
     if (!settingsPanel.hidden && !settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) closeSettings();
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !settingsPanel.hidden) closeSettings(); });
-  addEventListener("resize", () => { if (!settingsPanel.hidden) placeSettings(); });
 
   $("browse-game").addEventListener("click", async () => {
     // Fenêtre Windows de choix de dossier, ouverte par LMU Chrono (une page web ne connaît pas les chemins)

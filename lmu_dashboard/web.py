@@ -133,8 +133,6 @@ def export_web(table, path=config.WEB_OUTPUT):
         "language_flags": {"fr": assets.ref("game/flags", "fr"), "en": assets.ref("game/flags", "gb")},
         "player": data_module.player_name() or "",
         "generated_at": datetime.now().strftime(DISPLAY_DATE),
-        # Page publique du Google Sheets d'Ohne Speed (temps de référence), pour le lien du pied de page
-        "sheet_url": config.ALIEN_CSV_URL.replace("pub?output=csv", "pubhtml"),
         "notices": notices,
         "classes": classes,
         "fonts": [{"family": family, "weight": weight, "src": assets.ref("game/fonts", stem)}

@@ -4,6 +4,7 @@ import json
 import os
 import socket
 import threading
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -12,7 +13,9 @@ from .i18n import t
 from .pipeline import refresh
 from .winutil import browse_folder
 
-PORT = 8765
+FIRST_PORT = 8765    # port préféré ; si une autre application l'occupe, on prend le suivant (voir create_server)
+PORT_TRIES = 20
+PORT = FIRST_PORT    # port réellement utilisé : posé par create_server()
 URL = f"http://127.0.0.1:{PORT}/"
 # Arrêt du programme après une désinstallation (posé par le mode icône près de l'horloge)
 on_quit = None
@@ -62,7 +65,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
     """GET / : la page générée ; GET /api/settings : réglages ; POST /api/… : actions des boutons de la page."""
 
     def do_GET(self):
-        if self.path == "/api/settings":
+        if self.path == "/api/ping":
+            # Permet à un deuxième lancement de reconnaître ce programme (et non une autre application) sur le port
+            self._send_json({"app": config.APP_NAME})
+        elif self.path == "/api/settings":
             self._send_json(settings_json())
         elif self.path in ("/", "/index.html"):
             if not os.path.exists(config.WEB_OUTPUT):
@@ -124,13 +130,31 @@ class ExclusiveHTTPServer(HTTPServer):
         super().server_bind()
 
 
-def create_server():
-    """Serveur sur 127.0.0.1 (la page n'est pas accessible depuis le réseau), ou None si le port est déjà pris :
-    le tableau de bord tourne alors déjà (lancé une deuxième fois)."""
+def is_dashboard(port):
+    """Vrai si c'est LMU Chrono qui répond sur ce port (et non une autre application)."""
     try:
-        return ExclusiveHTTPServer(("127.0.0.1", PORT), DashboardHandler)
-    except OSError:
-        return None
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=2) as r:
+            return json.loads(r.read().decode("utf-8")).get("app") == config.APP_NAME
+    except Exception:
+        return False
+
+
+def create_server():
+    """Serveur sur 127.0.0.1 (la page n'est pas accessible depuis le réseau), au premier port libre à partir de
+    FIRST_PORT. Un port occupé par une autre application est sauté ; occupé par LMU Chrono lui-même (lancé une
+    deuxième fois), on renvoie None : PORT et URL désignent alors le tableau de bord déjà lancé."""
+    global PORT, URL
+    for port in range(FIRST_PORT, FIRST_PORT + PORT_TRIES):
+        try:
+            httpd = ExclusiveHTTPServer(("127.0.0.1", port), DashboardHandler)
+        except OSError:
+            if is_dashboard(port):
+                PORT, URL = port, f"http://127.0.0.1:{port}/"
+                return None
+            continue
+        PORT, URL = port, f"http://127.0.0.1:{port}/"
+        return httpd
+    raise OSError(f"Aucun port libre entre {FIRST_PORT} et {FIRST_PORT + PORT_TRIES - 1}")
 
 
 def serve(open_browser):

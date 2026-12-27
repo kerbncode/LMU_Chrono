@@ -5,7 +5,7 @@ Usage (code source) :
   python lmu.py --aliens     -> idem + re-télécharge les temps de référence du Google Sheets
   python lmu.py --rebuild    -> vide la base des tours et relit tous les XML
   python lmu.py --open       -> ouvre la page web (fichier) à la fin
-  python lmu.py --serve      -> sert la page sur http://127.0.0.1:8765 avec actualisation et réglages actifs (console)
+  python lmu.py --serve      -> sert la page sur http://127.0.0.1:8765 (ou le port libre suivant) avec actualisation et réglages actifs (console)
   python lmu.py --tray       -> comme l'exécutable : icône près de l'horloge, sans console
   python lmu.py --all-tracks -> (LMU lancé) récupère les tracés de tous les circuits du jeu, sans rien générer
   python lmu.py --shortcut   -> (re)crée le raccourci sur le bureau

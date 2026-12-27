@@ -65,7 +65,7 @@ lmu_dashboard/
   web.py                   données + images (data URI) → page HTML autonome à partir de web_template.html
   web_template.html        toute la page : CSS, HTML, JavaScript
   pipeline.py              refresh() : base → images → page, protégé par un verrou
-  server.py                serveur 127.0.0.1:8765 : page, ↻, réglages, choix de dossier, désinstallation
+  server.py                serveur 127.0.0.1, port 8765 ou le suivant libre (/api/ping reconnaît LMU Chrono) : page, ↻, réglages, choix de dossier, désinstallation
   tray.py                  icône près de l'horloge (pystray) : ouvrir, actualiser, dossier des données, quitter
   install.py               raccourci sur le bureau, désinstallation
   i18n.py                  langue (réglage ou langue de Windows) et textes côté Python, en français et en anglais
@@ -137,8 +137,8 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
 
 - **Bandeau** compact aux 4 coins arrondis, dégradé et rayures de l'écran titre du jeu. À gauche : monogramme
   « LM » en blanc, titre « MEILLEURS TEMPS », pastille blanche avec le nom de la classe active, nom du pilote en
-  dessous. À droite : un encart blanc (`rgba(255,255,255,.92)`) contenant les badges de classe, un séparateur, ↻ et
-  la roue crantée.
+  dessous. À droite : un encart blanc **opaque** (`#fff`, choix de l'utilisateur : la translucidité laissait voir le
+  menu des réglages et le dégradé) contenant les badges de classe, un séparateur, ↻ et la roue crantée.
 - **Badges de classe** reproduits du jeu, dans l'ordre HY · P2E · P2 · P3 · GTE · GT3 · IC (inverse de la config :
   **IC est la première entrée de `classes`**). IC = classe **Innovative** (`CarClass` des XML ; couleur
   `rgb(85, 85, 85)` donnée par le code du jeu ; classe « NASCAR » dans le sheet d'Ohne Speed ; voiture : Chevrolet
@@ -225,7 +225,23 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
 - **Désinstallation** (roue crantée, exe uniquement) : supprime le raccourci, l'exe et le dossier des données.
 - **Droits** : ne jamais versionner ni distribuer de fichier du jeu (`assets/` est ignoré). Ils sont lus chez le
   joueur. L'icône de LMU Chrono est un dessin original et peut être publiée.
-- **Crédits obligatoires** dans le README et le pied de page :
+- **Réglages** (roue crantée) : fenêtre de la **même largeur que l'encart blanc du bandeau**, **collée dessous**
+  et **placée dans l'encart** (`.controls` en `position: relative`, menu `top: 100%; left: 0; right: 0`) : les deux
+  partagent leurs bords et le navigateur les cale au pixel de la même façon, même avec le zoom de Windows (125 %,
+  150 %), ce qui évite tout filet entre eux. Le bandeau n'a donc plus `overflow: hidden` (ses rayures ont
+  `border-radius: inherit`) et son `z-index` est 30. Le menu prolonge l'encart, qui garde ses coins arrondis. Ouverture et
+  fermeture en **déroulé** (`clip-path`, 0,3 s / 0,22 s) qui part de la ligne où commence l'arrondi (12 px au-dessus du
+  bord bas de l'encart) : le menu a un `z-index` négatif (il passe derrière l'encart opaque, au-dessus du fond du
+  bandeau) et commence 12 px au-dessus du bord bas de l'encart, si bien que seuls les creux des coins arrondis le
+  laissent voir. Pas de dégradé ni de raccord : un dégradé superposé à l'arc laissait un liseré gris selon le zoom. Désactivé si le système
+  demande moins d'animations. Le mode sans interface de Chrome/Edge n'avance pas les animations : pour une capture,
+  figer avec `animation-play-state: paused; animation-delay: -0.5s`. Ordre : une ligne **Langue | Thème | GitHub** (sections de largeur adaptée à leur
+  contenu, séparées par un pointillé vertical, titres en Antonio majuscules 14 px ; choix par icônes : drapeaux ; carré
+  blanc, carré noir, « Auto » ; le nom s'affiche dans une bulle près du curseur, `data-tip` / `data-tip-key`) ; bouton
+  GitHub = logo « mark-github » d'Octicons (licence MIT) seul, dépôt lu dans `github_repo` et affiché dans la bulle ;
+  trait de séparation ; nom du pilote, dossier du jeu, désinstallation. La page n'a **plus de pied de page** (supprimé à la
+  demande de l'utilisateur, décembre 2026).
+- **Crédits obligatoires** dans le README (le pied de page n'existe plus) :
   - **Ohne Speed**, avec le lien vers son sheet. Il n'a pas encore été prévenu ; retirer le lien s'il le demande.
   - flag-icons (licence MIT), embarqué par le jeu.
   - La mention « projet de fan non officiel ».
@@ -268,6 +284,11 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   centré sur l'encre du nom du modèle, 1 px au-dessus du centre de la cellule (`LOGO_TEXT_OFFSET`). Un logo blanc
   sans version « fond clair » (ADESS) est affiché en noir en thème clair. Pour vérifier, une planche de gros plans
   juge mieux qu'une mesure sur capture, qui rate les traits fins.
+- **Drapeau français arrondi** : le SVG du jeu a un fond blanc pleine largeur sous le bleu et le rouge ; découpé par les
+  coins arrondis d'un bouton, ce fond puis le bleu laissent des points blancs sur l'arc (le découpage est appliqué à
+  chaque tracé). `flagWithoutBackdrop` (JS) réduit le blanc à la bande centrale. Le drapeau est affiché entier
+  (32 × 24 px, 4:3) : ne pas le recadrer (`object-fit: cover`), sinon les trois bandes ne font plus un tiers. Contrôler au pixel (valeurs des
+  pixels du coin), à plusieurs zooms.
 - **Le Google Sheets** ne s'analyse pas en HTML (« No tables found ») : utiliser l'export CSV.
 
 ## Tester
