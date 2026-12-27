@@ -67,7 +67,8 @@ lmu_dashboard/
   pipeline.py              refresh() : base → images → page, protégé par un verrou
   server.py                serveur 127.0.0.1, port 8765 ou le suivant libre (/api/ping reconnaît LMU Chrono) : page, ↻, réglages, choix de dossier, désinstallation
   tray.py                  icône près de l'horloge (pystray) : ouvrir, actualiser, dossier des données, quitter
-  install.py               raccourci sur le bureau, désinstallation
+  install.py               raccourci sur le bureau, désinstallation, lancement de commandes hors du programme (WMI)
+  updater.py               mise à jour en un clic (version installée) : télécharge et vérifie l'installateur de la release
   i18n.py                  langue (réglage ou langue de Windows) et textes côté Python, en français et en anglais
   winutil.py               fenêtres de message, Bureau, PowerShell, fenêtre de choix de dossier
   resources/icon.ico|png   icône de LMU Chrono (dessin original, généré par tools/make_icon.py)
@@ -234,6 +235,18 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   Installé, il ne crée pas son raccourci du bureau et la désinstallation de la roue crantée lance `unins000.exe
   /SILENT`. À essayer sur une copie avant la première release : installation, mise à jour par-dessus, désinstallation
   par la roue crantée et par Windows, raccourcis, avertissement SmartScreen.
+- **Mise à jour en un clic** (`updater.py`, version **installée** seulement : `DATA.can_update` = présence de
+  `unins000.exe`) : le bandeau « nouvelle version » affiche un bouton « Mettre à jour » (le lien vers la page de la
+  version passe en « Notes de version »). `POST /api/update-app` : le **serveur** interroge lui-même l'API de GitHub
+  (jamais une adresse donnée par la page), ne prend que `LMU-Chrono-Setup.exe` de la release du dépôt, exige
+  l'empreinte `digest` (`sha256:…`) annoncée par l'API et la compare au fichier reçu (sans empreinte ou différente :
+  refus, message d'erreur et lien vers la page). Le fichier va dans `%TEMP%\LMU Chrono update`. Puis, via WMI
+  (`install.run_detached`, hors du « job » de l'exe), une commande attend ~3 s, lance `Setup.exe /SILENT` et supprime
+  le dossier ; le programme se ferme 1 s après la réponse. En mode silencieux, l'installateur rouvre LMU Chrono
+  (`Check: WizardSilent` dans le `.iss`). La version portable garde le lien vers la page de la version.
+  **Jamais essayée de bout en bout** (il faut une vraie release plus récente que la version installée) : à tester avec
+  une pré-version, puis une release de plus ; vérifier surtout que l'API renvoie bien `digest` pour les fichiers
+  joints (si ce n'est pas le cas, la mise à jour est refusée).
 - **Désinstallation** (roue crantée, exe uniquement) : supprime le raccourci, l'exe et le dossier des données (version
   portable ; installée, voir ci-dessus).
 - **Droits** : ne jamais versionner ni distribuer de fichier du jeu (`assets/` est ignoré). Ils sont lus chez le
@@ -269,7 +282,10 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   de test intégré : pour le revoir sans release, écrire un script temporaire qui donne une version à la page et
   remplace `window.fetch` par une fausse réponse de GitHub avant son script.
 - **Publier une version** : sur GitHub, Releases > Draft a new release > étiquette `vX.Y.Z` > Publish. Le workflow
-  fabrique l'exe et le joint. Licence MIT ; la ligne de copyright est à mettre au nom ou au pseudo GitHub choisi par
+  fabrique l'exe et l'installateur et les joint. **La v1.0.0 est déjà publiée** (exe seul, sans installateur) : la
+  suivante est au moins `v1.1.0`. Pour essayer le workflow, publier une **pré-version** `v0.0.1` (ignorée par
+  `/releases/latest`, donc sans bandeau chez les joueurs) puis supprimer la release et son étiquette ; installée, elle
+  affiche le bandeau de mise à jour vers la v1.0.0. Licence MIT ; la ligne de copyright est à mettre au nom ou au pseudo GitHub choisi par
   l'utilisateur.
 
 ## Pièges déjà rencontrés

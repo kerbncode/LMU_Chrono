@@ -448,6 +448,11 @@
     font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
   }
   .update-link:hover { background: color-mix(in srgb, var(--lmu-deep) 80%, #000); }
+  button.update-link { border: none; cursor: pointer; font-family: inherit; }
+  button.update-link:disabled { cursor: default; opacity: .6; }
+  /* Mise à jour en un clic disponible : le lien vers la page de la version passe au second plan */
+  .update-link.secondary { background: none; color: var(--ink-2); font-weight: 400; text-decoration: underline; padding: 5px 4px; }
+  .update-link.secondary:hover { background: none; color: var(--ink); }
   .update-close {
     flex: none; width: 28px; height: 28px; border: none; border-radius: 6px; background: none; cursor: pointer;
     color: var(--ink-2); font-size: 20px; line-height: 1;
@@ -533,6 +538,7 @@
 
   <div class="update-banner" id="update-banner" role="status" hidden>
     <span class="update-text" id="update-text"></span>
+    <button type="button" class="update-link" id="update-now" hidden></button>
     <a class="update-link" id="update-link" target="_blank" rel="noopener"></a>
     <button type="button" class="update-close" id="update-close" aria-label="" title="">×</button>
   </div>
@@ -618,6 +624,12 @@ const I18N = {
     repo_label: "Projet sur GitHub",
     update_text: "Une nouvelle version de LMU Chrono est disponible : <b>{latest}</b> (vous avez la {current}).",
     update_link: "Télécharger la mise à jour",
+    update_now: "Mettre à jour",
+    update_details: "Notes de version",
+    update_downloading: "Téléchargement…",
+    update_started_title: "Mise à jour en cours",
+    update_started_text: "LMU Chrono se ferme, installe la version {latest}, puis se rouvre tout seul dans quelques secondes.",
+    toast_update_failed: "Échec de la mise à jour : {error}",
     update_close: "Masquer",
   },
   en: {
@@ -670,6 +682,12 @@ const I18N = {
     repo_label: "Project on GitHub",
     update_text: "A new version of LMU Chrono is available: <b>{latest}</b> (you have {current}).",
     update_link: "Download the update",
+    update_now: "Update now",
+    update_details: "Release notes",
+    update_downloading: "Downloading…",
+    update_started_title: "Update in progress",
+    update_started_text: "LMU Chrono is closing, installing version {latest}, then reopens by itself in a few seconds.",
+    toast_update_failed: "Update failed: {error}",
     update_close: "Dismiss",
   },
 };
@@ -765,7 +783,8 @@ function renderHeader() {
 // ---- Nouvelle version ----
 // La page demande à l'API publique de GitHub la dernière release du dépôt (au plus une fois toutes les 6 heures,
 // résultat gardé dans le navigateur) et la compare à la version de ce programme (DATA.version). Si elle est plus
-// récente, un bandeau propose de la télécharger ; il peut être masqué, pour cette version seulement.
+// récente, un bandeau propose de la télécharger (ou, pour la version installée, de la mettre à jour en un clic :
+// voir updater.py) ; il peut être masqué, pour cette version seulement.
 // Aucune vérification depuis le code source (version « dev »), et rien ne s'affiche sans connexion ou si GitHub
 // ne répond pas.
 const UPDATE_CHECK_EVERY = 6 * 3600 * 1000;
@@ -783,7 +802,12 @@ function renderUpdate() {
   banner.hidden = !updateInfo;
   if (!updateInfo) return;
   $("update-text").innerHTML = t("update_text", { latest: esc(updateInfo.version), current: "v" + esc(DATA.version) });
-  $("update-link").textContent = t("update_link");
+  // Version installée, page servie par LMU Chrono : bouton de mise à jour en un clic ; sinon, lien vers la version
+  const oneClick = DATA.can_update && SERVED;
+  $("update-now").hidden = !oneClick;
+  $("update-now").textContent = t("update_now");
+  $("update-link").textContent = t(oneClick ? "update_details" : "update_link");
+  $("update-link").classList.toggle("secondary", oneClick);
   $("update-link").href = updateInfo.url;
   $("update-close").setAttribute("aria-label", t("update_close"));
   $("update-close").title = t("update_close");
@@ -809,6 +833,23 @@ async function checkUpdate() {
     showUpdateBanner({ version: latest.version, url: latest.url });
   }
 }
+// Le serveur télécharge et vérifie l'installateur, puis ferme LMU Chrono : l'installateur le remplace et le rouvre
+$("update-now").addEventListener("click", async () => {
+  const btn = $("update-now");
+  btn.disabled = true;
+  btn.textContent = t("update_downloading");
+  try {
+    const out = await post("/api/update-app");
+    if (!out.ok) throw new Error(out.message);
+    document.body.innerHTML = `<div class="goodbye"><h1>${esc(t("update_started_title"))}</h1>
+      <p>${esc(t("update_started_text", { latest: updateInfo ? updateInfo.version : "" }))}</p>
+      <p>${esc(t("goodbye_close"))}</p></div>`;
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = t("update_now");
+    toast(t("toast_update_failed", { error: e.message }), true);
+  }
+});
 $("update-close").addEventListener("click", () => {
   store.set("lmu-update-dismissed", updateInfo.version);
   updateInfo = null;

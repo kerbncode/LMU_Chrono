@@ -14,8 +14,8 @@ Vos temps y sont comparés aux temps de référence de la communauté.
 - **Un résumé en tête de page** : meilleur écart, écart moyen, dernière session. Un clic sur un encart mène à la ligne
   concernée, ou trie par écart.
 - **Thèmes clair et sombre**, et **interface en français ou en anglais**, au choix dans les réglages.
-- **Un message de mise à jour** : un bandeau signale qu'une nouvelle version est disponible, avec un lien pour la
-  télécharger.
+- **Un message de mise à jour** : un bandeau signale qu'une nouvelle version est disponible. Avec la version
+  installée, un clic sur **Mettre à jour** la télécharge, vérifie le fichier et l'installe.
 - **Rien à configurer** : le jeu et votre nom de pilote sont détectés automatiquement. Ils restent modifiables
   dans les réglages.
 
@@ -28,8 +28,9 @@ Vos temps y sont comparés aux temps de référence de la communauté.
    Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
 L'installateur ajoute LMU Chrono au menu Démarrer (et au bureau si vous cochez l'option) et à la liste des
-applications installées de Windows. Pour mettre à jour, lancez le nouvel installateur : il remplace l'ancienne
-version et garde vos données.
+applications installées de Windows. Pour mettre à jour, cliquez sur **Mettre à jour** dans le bandeau qui apparaît
+quand une nouvelle version est disponible (ou lancez vous-même le nouvel installateur) : l'ancienne version est
+remplacée et vos données sont conservées.
 
 **Version portable** : si vous préférez ne rien installer, téléchargez plutôt **`LMU-Chrono.exe`** et rangez-le où
 vous voulez. Au premier lancement, un raccourci **LMU Chrono** est créé sur le bureau.
@@ -132,7 +133,7 @@ options sont décrites en tête de [`lmu.py`](lmu.py), et `python lmu.py --help`
 |---|---|
 | `lmu.py` | Point d'entrée, en ligne de commande ou par double-clic sur l'exécutable. |
 | `config.json` | Classes, correspondance des noms de circuits, marques. C'est ici qu'on ajoute un nouveau circuit ou une nouvelle classe. |
-| `lmu_dashboard/` | Le code : `data.py` (résultats XML, base SQLite, temps de référence), `web.py` et `web_template.html` (page), `assets.py` et `trackmaps.py` (fichiers du jeu), `server.py` (actualisation, réglages), `tray.py` (icône près de l'horloge), `install.py` (raccourci, désinstallation), `i18n.py` (textes côté Python), etc. |
+| `lmu_dashboard/` | Le code : `data.py` (résultats XML, base SQLite, temps de référence), `web.py` et `web_template.html` (page), `assets.py` et `trackmaps.py` (fichiers du jeu), `server.py` (actualisation, réglages), `tray.py` (icône près de l'horloge), `install.py` (raccourci, désinstallation), `updater.py` (mise à jour en un clic), `i18n.py` (textes côté Python), etc. |
 | `lmu_dashboard/resources/` | Icône de LMU Chrono, dessinée par `tools/make_icon.py`. |
 | `build_exe.bat` | Fabrique `dist\LMU-Chrono.exe`. |
 | `installer/` | Le script Inno Setup qui fabrique `dist\LMU-Chrono-Setup.exe` à partir de l'exécutable. |

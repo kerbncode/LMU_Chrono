@@ -1,5 +1,5 @@
 """Serveur local de la page : la sert, et exécute ce que demandent ses boutons (actualisation, réglages,
-désinstallation)."""
+désinstallation, mise à jour du programme)."""
 import json
 import os
 import socket
@@ -8,7 +8,7 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from . import config, data, i18n, install
+from . import config, data, i18n, install, updater
 from .i18n import t
 from .pipeline import refresh
 from .winutil import browse_folder
@@ -97,6 +97,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 result = {"message": t("uninstalled", app=config.APP_NAME)}
                 if on_quit:
                     threading.Timer(1, on_quit).start()   # après l'envoi de la réponse
+            elif self.path == "/api/update-app":
+                updater.apply_update()
+                result = {}
+                if on_quit:
+                    threading.Timer(1, on_quit).start()   # l'installateur démarre quelques secondes plus tard
             else:
                 self.send_error(404)
                 return

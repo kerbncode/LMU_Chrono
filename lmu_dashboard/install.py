@@ -72,14 +72,20 @@ def uninstall():
             f'del /f /q "{sys.executable}"',
             f'rmdir /s /q "{config.DATA_DIR}"',
         ]
-    # L'exécutable PyInstaller place ses sous-processus dans un « job » Windows fermé avec lui : une commande lancée
-    # directement serait tuée à l'arrêt du programme. Elle est donc créée par le service WMI, hors de ce job,
-    # sans fenêtre (ShowWindow = 0).
+    code, error = run_detached(commands)
+    if code != 0:
+        raise RuntimeError(t("uninstall_failed", error=error or code))
+
+
+def run_detached(commands):
+    """Lance des commandes cmd (enchaînées par &) qui survivent à l'arrêt du programme ; retourne (code, erreur).
+    L'exécutable PyInstaller place ses sous-processus dans un « job » Windows fermé avec lui : une commande lancée
+    directement serait tuée à l'arrêt du programme. Elle est donc créée par le service WMI, hors de ce job,
+    sans fenêtre (ShowWindow = 0)."""
     code, _, error = powershell(
         "$si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow = [uint16]0};"
         "$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{"
         f"CommandLine = {ps_quote('cmd /c ' + ' & '.join(commands))}; ProcessStartupInformation = $si}};"
         "exit $r.ReturnValue"
     )
-    if code != 0:
-        raise RuntimeError(t("uninstall_failed", error=error or code))
+    return code, error

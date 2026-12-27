@@ -14,7 +14,8 @@ Your times are compared with the community's reference times.
 - **A summary at the top**: best gap, average gap, last session. Click a tile to jump to the matching row, or to
   sort by gap.
 - **Light and dark themes**, and an **English / French interface**, switchable in the settings.
-- **An update notice**: a banner tells you when a newer version is available, with a link to download it.
+- **An update notice**: a banner tells you when a newer version is available. With the installed version, one click
+  on **Update now** downloads it, checks the file and installs it.
 - **Nothing to configure**: the game and your driver name are detected automatically. Both can still be changed in
   the settings.
 
@@ -27,7 +28,8 @@ Your times are compared with the community's reference times.
    **Run anyway**.
 
 The installer adds LMU Chrono to the Start menu (and to the desktop if you tick the option) and to Windows' list of
-installed apps. To update, run the new installer: it replaces the old version and keeps your data.
+installed apps. To update, click **Update now** in the banner that appears when a new version is available (or run
+the new installer yourself): the old version is replaced and your data is kept.
 
 **Portable version**: if you prefer not to install anything, download **`LMU-Chrono.exe`** instead and put it
 anywhere you like. On first launch, a **LMU Chrono** shortcut is created on your desktop.
@@ -127,7 +129,7 @@ described at the top of [`lmu.py`](lmu.py), and `python lmu.py --help` lists the
 |---|---|
 | `lmu.py` | Entry point, from the command line or by double-clicking the executable. |
 | `config.json` | Classes, track name mapping, brands. This is where a new track or class is added. |
-| `lmu_dashboard/` | The code: `data.py` (XML results, SQLite database, reference times), `web.py` and `web_template.html` (page), `assets.py` and `trackmaps.py` (game files), `server.py` (refresh, settings), `tray.py` (icon near the clock), `install.py` (shortcut, uninstall), `i18n.py` (texts of the Python side), etc. |
+| `lmu_dashboard/` | The code: `data.py` (XML results, SQLite database, reference times), `web.py` and `web_template.html` (page), `assets.py` and `trackmaps.py` (game files), `server.py` (refresh, settings), `tray.py` (icon near the clock), `install.py` (shortcut, uninstall), `updater.py` (one-click update), `i18n.py` (texts of the Python side), etc. |
 | `lmu_dashboard/resources/` | The LMU Chrono icon, drawn by `tools/make_icon.py`. |
 | `build_exe.bat` | Builds `dist\LMU-Chrono.exe`. |
 | `installer/` | The Inno Setup script that builds `dist\LMU-Chrono-Setup.exe` from the executable. |
