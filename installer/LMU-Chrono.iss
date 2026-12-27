@@ -31,10 +31,9 @@ OutputBaseFilename=LMU-Chrono-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-; Ferme LMU Chrono s'il tourne (icône près de l'horloge) avant de remplacer son exécutable
-CloseApplications=yes
-CloseApplicationsFilter={#AppExe}
-RestartApplications=no
+; La fermeture automatique d'Inno Setup ne sait fermer que les programmes à fenêtre : LMU Chrono n'a que son icône
+; près de l'horloge. Il est arrêté par PrepareToInstall (section [Code]) avant de remplacer son exécutable.
+CloseApplications=no
 ShowLanguageDialog=auto
 LanguageDetectionMethod=uilanguage
 
@@ -64,3 +63,15 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM {#AppExe}"; Flags: runhidden
 [UninstallDelete]
 ; Données de l'utilisateur (base, réglages, journal, fichiers extraits du jeu), comme la désinstallation de la page
 Type: filesandordirs; Name: "{localappdata}\{#AppName}"
+
+[Code]
+// Arrête LMU Chrono s'il tourne (mise à jour par-dessus une version lancée), puis laisse un instant à Windows pour
+// libérer le fichier. /T arrête aussi son processus enfant (l'exécutable autonome en lance un).
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExe}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(800);
+  Result := '';
+end;

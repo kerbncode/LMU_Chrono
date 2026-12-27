@@ -229,7 +229,9 @@ Qualification/Course), `alien_times`, `new_records` (badges « Nouveau record »
   `LMU-Chrono-Setup.exe`, joint à la release avec l'exe seul (version portable). Installation par utilisateur
   (`PrivilegesRequired=lowest`, `%LOCALAPPDATA%\Programs\LMU Chrono`), assistant en français ou anglais selon Windows
   (`French.isl` / `Default.isl`, aucun texte propre), menu Démarrer, bureau en option, entrée dans les applications de
-  Windows, fermeture de l'exe en cours avant mise à jour, données (`%LOCALAPPDATA%\LMU Chrono`) supprimées à la
+  Windows, arrêt de l'exe en cours avant mise à jour (`taskkill` dans `PrepareToInstall` : la fermeture automatique
+  d'Inno Setup, `CloseApplications`, ne ferme que les programmes à fenêtre et affichait « n'a pas pu arrêter toutes
+  les applications » devant l'icône de LMU Chrono), données (`%LOCALAPPDATA%\LMU Chrono`) supprimées à la
   désinstallation. `AppId` fixe : une version s'installe par-dessus l'autre. Version passée par `/DAppVersion=`.
   Le programme sait s'il est installé : `install.windows_uninstaller()` (présence de `unins000.exe` à côté de l'exe).
   Installé, il ne crée pas son raccourci du bureau et la désinstallation de la roue crantée lance `unins000.exe
